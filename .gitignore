@@ -1,0 +1,17 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# JVM crash dumps
+hs_err_pid*.log
+replay_pid*.log
+
+# OS
+Thumbs.db
+.DS_Store

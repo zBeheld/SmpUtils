@@ -1,0 +1,133 @@
+name: SmpUtils
+version: '${version}'
+
+main: me.Beheld.smpUtils.SmpUtils
+api-version: '1.21'
+load: POSTWORLD
+softdepend: [Vault]
+
+commands:
+  crown:
+    description: The Crown's abilities (Nether sight, tribute kit) and the admin spawn
+    usage: /crown coords | kit | give [player]
+  bypass:
+    description: Manage which players are excused from the plugin's restrictions
+    usage: /bypass add <player> | remove <player> | list | check [player] | groups
+    permission: smputils.bypass.manage
+  smputils:
+    description: Open the SMP Utils management GUI
+    usage: /smputils | /smputils pvpexempt <add|remove|list> <player> [reason]
+    aliases: [smp]
+  alter:
+    description: Manage altars
+    usage: /alter create | /alter clear | /alter clearall
+    aliases: [altar]
+  villager:
+    description: Inspect, release and share claimed villagers
+    usage: /villager info | unclaim | trust <player> | untrust <player> | list
+    permission: smputils.villagers
+  villagertrust:
+    description: Manage who may pick up your claimed villagers
+    usage: /villagertrust <player> | remove <player> | list
+    permission: smputils.villagers
+  altarrecipes:
+    description: View every altar recipe (read-only, available to all players)
+    usage: /altarrecipes
+    aliases: [altarbook, recipes]
+    permission: smputils.altarrecipes
+  start:
+    description: Begin the round — expand the world border and start the grace period
+    usage: /start
+  removegrace:
+    description: Remove new-player grace protection (and soft deaths) from a player
+    usage: /removegrace <player>
+    aliases: [endgrace]
+  customgear:
+    description: Give the custom Leviathan netherite armour set (bypasses netherite bans)
+    usage: /customgear [player]
+  ah:
+    description: Open the auction house
+    usage: /ah [sell <price> | cancel]
+    aliases: [auction, auctionhouse]
+  balance:
+    description: View your money balance
+    usage: /balance [player]
+    aliases: [bal, money]
+  pay:
+    description: Send money to another player
+    usage: /pay <player> <amount>
+  eco:
+    description: Manage player balances (admin)
+    usage: /eco give|take|set <player> <amount>
+    aliases: [economy]
+
+permissions:
+  smputils.obfuscate.bypass:
+    description: Prevents your name from being obfuscated in death messages while invisible.
+    default: false
+  smputils.auction.use:
+    description: Allows opening and using the auction house.
+    default: true
+  smputils.auction.fastbuy:
+    description: Allows skipping the purchase confirmation screen.
+    default: true
+  smputils.auction.fastsell:
+    description: Allows listing items instantly without the sell menu.
+    default: true
+  smputils.villagers:
+    description: Allows using /villager to manage claimed villagers.
+    default: true
+  smputils.villagers.claim:
+    description: Allows claiming villagers by shift-right-clicking them.
+    default: true
+  smputils.altarrecipes:
+    description: Allows viewing the read-only altar recipe book with /altarrecipes.
+    default: true
+  smputils.eco:
+    description: Allows managing other players' balances with /eco.
+    default: op
+  smputils.customgear:
+    description: Allows giving the custom Leviathan armour set with /customgear.
+    default: op
+  smputils.pvpexempt:
+    description: Allows managing temporary PvP exemptions with /smputils pvpexempt.
+    default: op
+  smputils.crown.give:
+    description: Allows spawning The Crown with /crown give.
+    default: op
+  smputils.bypass.manage:
+    description: Allows managing the restriction bypass list with /bypass.
+    default: op
+  smputils.bypass:
+    description: Excuses the holder from every SmpUtils restriction. Not granted to ops by default.
+    default: false
+  smputils.bypass.cooldowns:
+    description: Excuses the holder from item and mace cooldowns and the shield blocking delay.
+    default: false
+  smputils.bypass.itemlimits:
+    description: Excuses the holder from per-item carry limits.
+    default: false
+  smputils.bypass.netherite:
+    description: Excuses the holder from the netherite bans.
+    default: false
+  smputils.bypass.restrictions:
+    description: Excuses the holder from banned items, potions, elytra and in-combat item lockouts.
+    default: false
+  smputils.bypass.enchantcap:
+    description: Excuses the holder from enchantment level caps and enchantment bans.
+    default: false
+  smputils.bypass.storage:
+    description: Excuses the holder from storage bans.
+    default: false
+  smputils.bypass.restock:
+    description: Allows the holder to open containers while combat-tagged.
+    default: false
+  smputils.bypass.dimensions:
+    description: Allows the holder into a closed Nether or End.
+    default: false
+  smputils.bypass.miscrules:
+    description: Excuses the holder from the bed bombing and villager killing bans.
+    default: false
+  smputils.bypass.deathban:
+    description: Excuses the holder from being banned on death.
+    default: false

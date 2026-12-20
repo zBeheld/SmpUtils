@@ -1,0 +1,332 @@
+# SMP Utils Configuration
+# All settings can be managed in-game via /smputils
+
+pvp-enabled: true
+
+# When false, end crystal and respawn anchor explosion damage to players is cancelled
+crystal-pvp-enabled: true
+
+combat:
+  duration-seconds: 30
+  # With the VILLAGER punishment, how long the stand-in villager stands before it vanishes and
+  # the punishment is voided. 120 = 2 minutes.
+  log-villager-seconds: 120
+  # When false, combat-tagged players cannot open storage containers (chests, barrels,
+  # shulker boxes, ender chests, hoppers, furnaces, etc.) so they can't restock mid-fight
+  restocking-enabled: true
+
+items:
+  ender-pearl:
+    disabled-in-combat: false
+    cooldown-normal: 1
+    cooldown-combat: 16
+  wind-charge:
+    disabled-in-combat: false
+    cooldown-normal: 2
+    cooldown-combat: 10
+  spear:
+    disabled-in-combat: false
+    cooldown-normal: 1
+    cooldown-combat: 8
+  riptide-trident:
+    disabled-in-combat: true
+    cooldown-normal: 1
+    cooldown-combat: 10
+  elytra:
+    enabled: true
+    disabled-in-combat: true
+  arrows:
+    enabled: false
+
+# Banned potions, keyed by base potion family (e.g. STRENGTH, TURTLE_MASTER).
+# tier1 = base + extended (LONG) variants (left-click in GUI); tier2 = strong (STRONG) variant only (right-click).
+# Dropping a potion in the GUI bans both tiers. Applies to drinking, splash, lingering,
+# tipped arrows, dispensers and brewing.
+potions:
+  tier1-banned: []
+  tier2-banned: []
+
+# Per-enchantment max-level overrides (key = enchantment name). Absent = vanilla max.
+# Any enchantment above its max is stripped down to it by a per-second inventory scan.
+enchant-limits: {}
+# Enchantments banned outright (stripped from any item). Values are enchantment names.
+enchant-bans: []
+# Ticks a player must hold a shield before it blocks (vanilla = 5), separate in/out of combat
+shield:
+  blocking-delay-normal: 5
+  blocking-delay-combat: 5
+
+# Seconds before an enchanted golden apple can be eaten again (0 = no cooldown), separate in/out of combat
+enchanted-gapple:
+  cooldown-normal: 0
+  cooldown-combat: 0
+
+# Max damage a player can take from each source (100 = effectively no limit)
+damage-limiters:
+  spear: 100.0
+  mace: 100.0
+  tnt: 100.0
+  fall: 100.0
+  arrows: 100.0
+  crystals: 100.0
+  anchors: 100.0
+
+# Extra rule toggles
+locator-bar-enabled: true   # 1.21.6+ locator bar (master switch)
+# Dimensions the locator bar is active in. Only consulted while locator-bar-enabled is true, so
+# you can run it in the Nether/End but not the Overworld. Managed via Misc -> right-click Locator Bar.
+locator-bar-overworld: true
+locator-bar-nether: true
+locator-bar-end: true
+one-player-sleep: false      # one player sleeping skips the night
+death-ban: false             # ban players when they die
+afk-protection-enabled: false   # AFK players take no damage
+naked-protection-enabled: false # unarmoured players take no PvP damage until they attack
+ban-bed-bombing: false          # blocks using beds in the Nether/End (where they explode)
+ban-killing-villagers: false    # players can't damage villagers
+ender-pearl-glow-enabled: false # throwing an ender pearl makes the thrower glow for 10 seconds
+player-head-drops-enabled: false # players drop their own head when they die
+
+# Villager claiming: shift-right-click an unclaimed villager to claim it. Claimed villagers are
+# protected from damage, and only their owner (or players trusted via /villagertrust) can PICK THEM
+# UP. Anyone may still trade with a claimed villager.
+# NOTE: claiming shares the shift-right-click gesture with villager-pickup above. An UNCLAIMED
+# villager is claimed by that gesture; one you already OWN is picked up by it instead. Releasing a
+# claim is therefore /villager unclaim rather than a second shift-click.
+villagers:
+  enabled: true
+  protect-from-damage: true
+  # false lets operators /kill a claimed villager, so a stuck claim can never become unremovable
+  immune-to-kill-command: false
+  claimed-zombies-passive: true
+  # true = anyone can trade with a claimed villager (a claim restricts pickup, not trading).
+  # Set false for stricter owner/trusted-only trading.
+  allow-trading-others-villagers: true
+  show-owner-on-interact: true
+  # 0 = unlimited (recommended). A cap is enforced by counting claims in LOADED chunks only, so it
+  # under-counts; villagers in unloaded chunks are invisible to the check.
+  max-claims-per-player: 0
+
+# Villager loyalty discount: a villager's prices drop the more that villager is traded with, and
+# the running total is stored on the villager itself (so it survives restarts and being picked up).
+# Counted per villager, not per player. Vanilla floors any price at 1 item, so prices fall until
+# they bottom out there rather than reaching zero.
+villager-trade-discount:
+  enabled: false
+  per-trade: 1   # items knocked off the price per completed trade
+  max: 0         # largest total discount one villager can build up (0 = uncapped)
+# Per item: materials whose limit is only enforced while the holder is combat-tagged — they can be
+# stockpiled out of combat but not carried into a fight. Anything not listed is capped at all times.
+# Toggled per item in the GUI (Misc -> Item Limits -> click the item -> "Applies").
+item-limits-combat-only: []
+# Buff splash Strength II potions (vanilla splash Strength II lasts only ~1:07). The duration is
+# scaled by splash intensity exactly as vanilla does, so edge-of-cloud hits still get less.
+splash-strength-buff-enabled: false
+splash-strength-duration-seconds: 480 # 8:00 at the centre of the splash
+# Player-placed cobwebs rot away after cobweb-decay-seconds, so webs can't permanently wall an
+# area off. Naturally generated webs (mineshafts, mansions) are never affected.
+cobweb-decay-enabled: false
+cobweb-decay-seconds: 30
+
+# Custom "Leviathan" armour set passive tuning (given via /customgear). Reloaded on plugin reload.
+custom-gear:
+  # Chestplate "Scarred": damage reduction scales from 0 at full durability up to this fraction
+  # once durability drops to scarred-threshold or below, where it stays flat (it gets better as it
+  # breaks). With 0.70 / 70 on a netherite chestplate (592 max): 0% at full, ~35% at 331, 70% at 70
+  # or less. Note this stacks with armour, so 70% is a very large reduction.
+  scarred-max-reduction: 0.70
+  scarred-threshold: 70
+  # Leggings "Outnumbered": +melee damage per nearby player, capped, when the wearer melee-hits.
+  outnumbered-radius: 10.0      # blocks; other non-spectator players in the same world count
+  outnumbered-cap: 4            # most players that count (4 × 0.05 = +20% max)
+  outnumbered-per-player: 0.05  # +5% melee damage each
+  # Boots "Grace of the Deep": Dolphin's Grace is re-applied for this many ticks each reconcile
+  # (every 20t) so it self-expires cleanly on unload/disconnect. 200t = 10s.
+  grace-refresh-ticks: 200
+  # Leggings "Double Jump": upward velocity of the mid-air jump (a vanilla jump is ~0.42).
+  double-jump-velocity: 0.9
+  # Helmet "Deep Sight": every other player within this many blocks is given Glowing while the
+  # helmet is worn. This is the real potion effect, so they glow for everyone. 0 = off.
+  deep-sight-radius: 30.0
+obfuscate-invisible-names: false # obfuscate an invisible player's (or mob's) name in death/kill messages
+# Replacement text for a hidden name. %name% = the real name; '&' colour codes supported.
+# Examples: "&k????&r", "&7Unknown Entity", "&cHidden", "&5??? &d(%name%)"
+obfuscate-invisible-names-format: "&k????&r"
+
+# New-player settings (managed in-game via Misc -> New Player Settings).
+# The starter-kit contents are stored separately in newplayers.yml, and per-player soft-death
+# charges / grace timers live there too. These two keys are the amounts a brand-new player is
+# granted the first time they join.
+new-player:
+  # Soft-death charges a new player starts with. While they have charges, dying keeps their
+  # inventory and consumes one charge, and they're told how many are left. 0 = disabled.
+  soft-death-charges: 0
+  # Seconds of PvP-off grace a new player gets on first join. When it ends, any remaining
+  # soft-death charges are removed too. 0 = no grace period.
+  grace-seconds: 0
+
+# Dimension control — when closed, portal travel into that dimension is blocked.
+# Toggled in-game via the main menu (announces server-wide with sound).
+dimensions:
+  end-open: true
+  nether-open: true
+
+# Optional custom crafting recipes (toggled in-game via the GUI).
+# easy-gaps: golden apple from a cross of 4 gold ingots + 1 apple ("Recipes" button).
+# easy-webs: cobweb from an X of 5 string ("Recipes" button).
+# golden-head: Golden Head from an apple ringed by 8 gold nuggets (Misc menu).
+#   Eating it grants Regeneration for 5s and Absorption II for 2 minutes, with a burp.
+recipes:
+  easy-gaps: false
+  easy-webs: false
+  golden-head: false
+  # 3 diamonds on the anti-diagonal (top-right, centre, bottom-left) -> 4 breeze rods
+  breeze-rods: false
+
+# Altars (created via /alter create; recipes set via the Altars menu in Misc).
+# A ritual consumes the recipe ingredients from the player and forges the result after a delay.
+altar:
+  ritual-seconds: 900          # how long a ritual takes before the item is forged
+  normalise-player-heads: true # treat any player head as matching any player head in recipes
+  # PDC keys skipped when matching ingredients. Ingredient matching compares the whole persistent
+  # data container, so an item tagged by any plugin can be required as an ingredient. Some plugins
+  # write per-item values that change constantly (timestamps, owner UUIDs, unique instance ids);
+  # comparing those would make a recipe unsatisfiable, so list them here to skip them.
+  # Entries are exact "namespace:key" or a "namespace:*" wildcard. Empty by default — adding
+  # entries speculatively silently weakens matching.
+  ignored-pdc-keys: []
+  #  - "someplugin:timestamp"
+  #  - "someplugin:*"
+
+# TNT minecart controls (managed via the main-menu "TNT Minecarts" submenu)
+tnt-cart-damage-enabled: true   # false = TNT minecarts deal no damage to players
+tnt-cart-max-damage: 20.0       # cap on damage dealt to players (1.0 - 100.0)
+tnt-insta-cart-enabled: false   # bow-ignited carts detonate instantly
+tnt-xbox-enabled: false         # crossbow-ignited carts detonate instantly
+
+# Mace settings (managed in-game via the Mace Settings menu).
+# The registered mace count is stored separately in mace_data.yml.
+mace:
+  ritual-enabled: false
+  # Duration of the mace ritual in seconds (only used when ritual-enabled)
+  ritual-duration: 900
+  # Maximum maces; use -1 for unlimited
+  max-maces: 1
+  # Seconds before a mace can attack again (0 = none), separate in/out of combat
+  cooldown-normal: 0
+  cooldown-combat: 0
+  # When an enchantment is disabled it is stripped from any mace a player equips
+  enchantments:
+    DENSITY: true
+    BREACH: true
+    WIND_BURST: true
+
+# Start options (managed in-game via Misc -> Start Options).
+# Border radii are the distance from (0,0) to the edge, so the actual border is twice as wide.
+# Confirm (in the GUI) shrinks the border to border-start and disables PvP (grace period on).
+# /start runs the optional countdown, expands the border to border-end, gives every player
+# steak and begins the grace-period timer (which re-enables PvP when it elapses).
+# The grace period is the inverse of pvp-enabled: grace on = PvP off, kept in sync both ways.
+start:
+  border-start: 500          # starting border radius from 0,0 (border is 1000 wide)
+  border-end: 5000           # post-start border radius from 0,0 (border is 10000 wide)
+  border-expand-seconds: 60  # seconds the border takes to grow to border-end (0 = instant)
+  countdown-enabled: true    # show a countdown before the round starts
+  countdown-seconds: 5     # countdown length in seconds
+  steak-amount: 64         # cooked beef given to each player at the start
+  grace-seconds: 300       # how long PvP stays disabled after /start
+  # Gamemode everyone is put into when a round is prepared (Confirm, before /start) and when
+  # /start runs. One of: SURVIVAL, CREATIVE, ADVENTURE, SPECTATOR.
+  gamemode-before: SURVIVAL
+  gamemode-after: SURVIVAL
+
+# Granular netherite bans (managed in-game via the Ban Netherite menu).
+# ban-all = crafting + equipping + pickup (mutually exclusive with the others).
+netherite-bans:
+  tools:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+  armor:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+  weapons:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+  # The netherite ingot only supports a crafting ban
+  ingot:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+  # Netherite scrap — pickup / full ban (default off, so scrap can be picked up normally)
+  scrap:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+  # Netherite upgrade smithing template — crafting (duplication) / pickup / full ban
+  template:
+    ban-all: false
+    ban-equipping: false
+    ban-crafting: false
+    ban-pickup: false
+
+# Master list of netherite materials the ban system recognises. Gear (tools/armor/weapons) and
+# the ingot/scrap/upgrade-template are governed by netherite-bans above; any other raw material
+# here (e.g. NETHERITE_BLOCK) gets a full ban. Unknown names are ignored with a console warning.
+banned-items:
+  - NETHERITE_INGOT
+  - NETHERITE_SCRAP
+  - NETHERITE_SWORD
+  - NETHERITE_PICKAXE
+  - NETHERITE_AXE
+  - NETHERITE_SHOVEL
+  - NETHERITE_HOE
+  - NETHERITE_HELMET
+  - NETHERITE_CHESTPLATE
+  - NETHERITE_LEGGINGS
+  - NETHERITE_BOOTS
+  - NETHERITE_BLOCK
+  - NETHERITE_UPGRADE_SMITHING_TEMPLATE
+
+# ── Restriction bypass ──
+# Master switch for excusing certain players from the plugin's restrictions (cooldowns, item limits,
+# netherite bans, storage bans, dimension locks, misc rules, the death ban and the enchant caps).
+# Turn this off for a night where everyone plays by the rules; the roster is kept, not cleared.
+#
+# WHO is excused lives in bypass.yml (managed with /bypass or the Bypass Players button in
+# /smputils), or comes from a smputils.bypass.<group> permission. Nobody is excused by default -
+# not even ops. Run /bypass groups in game for the full list of groups and their permission nodes.
+bypass-enabled: true
+
+# ── The Crown ──
+# A single unique netherite helmet. Spawn it with /crown give; it passes to whoever kills the wearer.
+# Named "The Crown" because the Leviathan set's helmet is already called "Leviathan Crown".
+crown:
+  enabled: true
+  glowing: true                 # a real glow, visible to everyone - the Crown is meant to mark you
+  yellow-tab-name: true
+  bonus-hearts: 10.0            # MAX_HEALTH bonus in half-hearts; 10.0 = +5 hearts
+  # Outnumbered: the same mechanic as the Leviathan leggings. They do NOT stack - whichever of the
+  # two gives the bigger bonus is the one that applies.
+  outnumbered-radius: 10.0
+  outnumbered-cap: 6
+  outnumbered-per-player: 0.07
+  # /crown coords - lists players in the Nether, while the wearer is also in the Nether.
+  nether-coords: true
+  # /crown kit - the tribute kit. The cooldown is per player UUID and persists in crown.yml, so a
+  # restart does not reset it and passing the Crown around does not hand out fresh claims.
+  kit-cooldown-hours: 24
+  kit-items:
+    - "GOLDEN_APPLE 4"
+    - "DIAMOND 8"
+  # On death the Crown goes to the killer's inventory, or to the killer's feet if it is full.
+  # A death with no killer (fall, void, lava, fire, /kill, suicide) drops it normally instead.
+  transfer-to-killer: true
+  broadcast-transfer: true

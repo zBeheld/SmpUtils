@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>me.Beheld</groupId>
+    <artifactId>smp-utils</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>smp-utils</name>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <defaultGoal>clean package</defaultGoal>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.3</version>
+                <configuration>
+                    <!--
+                        Paper bundles its own copy of org.joml at runtime. If this plugin ever
+                        shades JOML into its jar, the class is loaded twice on two different
+                        classloaders, producing ClassCastExceptions such as the
+                        ClientboundSetEntityDataPacket encode failure (SynchedEntityDataValue
+                        cannot be cast to SynchedEntityDataValue) hit by the Altar display code.
+
+                        JOML comes in transitively through paper-api at provided scope, so it is
+                        already compile-only and excluded from the shaded jar by default. This
+                        explicit exclusion guarantees it is never bundled, even if the scope or
+                        Paper's transitive dependencies change. Do not bundle/shadow JOML.
+                    -->
+                    <artifactSet>
+                        <excludes>
+                            <exclude>org.joml:joml</exclude>
+                        </excludes>
+                    </artifactSet>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+
+    <repositories>
+        <repository>
+            <id>papermc-repo</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+            <version>1.21.11-R0.1-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+        <!--
+            Vault provides the economy SERVICE INTERFACE only — it is not itself an
+            economy. SmpUtils registers its own Economy implementation (see
+            me.Beheld.smpUtils.economy) so money actually exists and other plugins can
+            read it through Vault. Provided scope: Vault is on the server at runtime, so
+            it must never be shaded into our jar.
+        -->
+        <dependency>
+            <groupId>net.milkbowl.vault</groupId>
+            <artifactId>VaultAPI</artifactId>
+            <version>1.7.1</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>
