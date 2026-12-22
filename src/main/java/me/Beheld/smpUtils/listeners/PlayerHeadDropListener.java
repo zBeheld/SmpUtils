@@ -30,7 +30,7 @@ public class PlayerHeadDropListener implements Listener {
         event.getDrops().add(createHead(event.getEntity()));
     }
 
-    /** A player head skinned with the victim's own profile — vanilla names it "<name>'s Head". */
+    /** A player head skinned with the victim's own profile - vanilla names it "<name>'s Head". */
     private ItemStack createHead(Player player) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();

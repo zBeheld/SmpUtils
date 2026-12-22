@@ -25,7 +25,7 @@ import java.util.Set;
  * {@code custom_recipes.yml}.
  *
  * <p>Each recipe is a 3x3 grid of ingredient <em>materials</em> plus a result {@link ItemStack}. The
- * result keeps whatever the author put in the result slot — custom name, enchants and all — while
+ * result keeps whatever the author put in the result slot - custom name, enchants and all - while
  * ingredients match by material, exactly like vanilla crafting.</p>
  */
 public class CustomRecipeManager {

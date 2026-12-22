@@ -27,7 +27,7 @@ public class StasisManager {
     }
 
     private void start() {
-        // Once a second is plenty — a pearl is removed within ~1s of crossing the 30s mark.
+        // Once a second is plenty - a pearl is removed within ~1s of crossing the 30s mark.
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::cull, 20L, 20L);
     }
 

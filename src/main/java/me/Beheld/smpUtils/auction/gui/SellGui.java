@@ -133,7 +133,7 @@ final class SellGui extends AuctionGui {
 
     /**
      * Returns the pending item to the player if it hasn't already been resolved. Safe to call from
-     * both the cancel button and the close handler — the {@code resolved} guard ensures the item is
+     * both the cancel button and the close handler - the {@code resolved} guard ensures the item is
      * handed back at most once.
      */
     void giveBack(Player player) {

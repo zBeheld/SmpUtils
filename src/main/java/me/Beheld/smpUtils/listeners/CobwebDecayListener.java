@@ -16,7 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * When enabled, a cobweb a player places rots away after a configurable delay, so webs can't be
  * used to permanently wall off an area.
  *
- * <p>Only <em>player-placed</em> webs decay — this hooks {@link BlockPlaceEvent}, so naturally
+ * <p>Only <em>player-placed</em> webs decay - this hooks {@link BlockPlaceEvent}, so naturally
  * generated cobwebs (mineshafts, woodland mansions) are never touched. Checks the config live so
  * the GUI toggle takes effect without a restart.</p>
  */

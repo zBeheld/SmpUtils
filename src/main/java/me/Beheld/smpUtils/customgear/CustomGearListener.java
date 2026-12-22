@@ -43,20 +43,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Runtime abilities for the custom "Leviathan" armour set (see {@link CustomGear}). Abilities are
- * per-piece and independent — there is no set bonus.
+ * per-piece and independent - there is no set bonus.
  *
  * <ul>
- *   <li><b>Helmet — Second Wind</b>: totem-style cheat-death (charge-gated, preserved as-is); plus
+ *   <li><b>Helmet - Second Wind</b>: totem-style cheat-death (charge-gated, preserved as-is); plus
  *       <b>Deep Sight</b>, which makes nearby players glow.</li>
- *   <li><b>Chestplate — Scarred</b>: incoming-damage reduction that scales up as the chestplate's
+ *   <li><b>Chestplate - Scarred</b>: incoming-damage reduction that scales up as the chestplate's
  *       durability drops (it gets better as it breaks).</li>
- *   <li><b>Leggings — Outnumbered</b>: bonus melee damage scaling with the number of nearby
+ *   <li><b>Leggings - Outnumbered</b>: bonus melee damage scaling with the number of nearby
  *       players; plus a <b>Double Jump</b>.</li>
- *   <li><b>Boots — Grace of the Deep</b>: permanent Dolphin's Grace, suspended while combat-tagged;
+ *   <li><b>Boots - Grace of the Deep</b>: permanent Dolphin's Grace, suspended while combat-tagged;
  *       plus <b>no fall damage</b>.</li>
  * </ul>
  *
- * <p><b>Anticheat note:</b> every ability here is damage-math or a vanilla potion effect — except the
+ * <p><b>Anticheat note:</b> every ability here is damage-math or a vanilla potion effect - except the
  * leggings' Double Jump, which applies an upward {@link Vector} velocity. That is the one mechanic in
  * this set that touches the Y axis, so Themis' {@code vertical_movement} check (HighJump/Glide/Step)
  * may score it. It is implemented the standard server-side way (arm the flight flag, intercept
@@ -91,9 +91,9 @@ public class CustomGearListener implements Listener {
 
     private enum Piece {HELMET, CHESTPLATE, LEGGINGS, BOOTS}
 
-    /** Cached worn custom pieces per player — the single source the reconcile task reads. */
+    /** Cached worn custom pieces per player - the single source the reconcile task reads. */
     private final Map<UUID, EnumSet<Piece>> wornCache = new ConcurrentHashMap<>();
-    /** Players we (and only we) applied Dolphin's Grace to — never strip a legitimately-earned one. */
+    /** Players we (and only we) applied Dolphin's Grace to - never strip a legitimately-earned one. */
     private final java.util.Set<UUID> graceApplied = ConcurrentHashMap.newKeySet();
     /** Whether a booted player's grace is currently suspended by combat (for transition messages). */
     private final Map<UUID, Boolean> graceSuspended = new ConcurrentHashMap<>();
@@ -104,7 +104,7 @@ public class CustomGearListener implements Listener {
     private final Map<UUID, Integer> lastOutnumberedCount = new ConcurrentHashMap<>();
     /** Players we granted the flight flag to for the leggings' double jump (revoke only our own). */
     private final java.util.Set<UUID> flightGranted = ConcurrentHashMap.newKeySet();
-    /** Players airborne from a double jump — their next landing ignores fall damage. */
+    /** Players airborne from a double jump - their next landing ignores fall damage. */
     private final java.util.Set<UUID> doubleJumped = ConcurrentHashMap.newKeySet();
     /** Last Deep Sight reveal count per wearer, so the actionbar only fires when it changes. */
     private final Map<UUID, Integer> lastRevealedCount = new ConcurrentHashMap<>();
@@ -117,7 +117,7 @@ public class CustomGearListener implements Listener {
         this.config = config;
         this.combatApiAvailable = combatManager != null;
         if (!combatApiAvailable) {
-            plugin.getLogger().warning("CombatManager unavailable — Grace of the Deep will never suspend "
+            plugin.getLogger().warning("CombatManager unavailable, so Grace of the Deep will never suspend "
                     + "(all players treated as out of combat).");
         }
     }
@@ -164,7 +164,7 @@ public class CustomGearListener implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        // Armour may not be populated yet on the event itself — recompute next tick.
+        // Armour may not be populated yet on the event itself - recompute next tick.
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (event.getPlayer().isOnline()) invalidate(event.getPlayer());
         });
@@ -185,7 +185,7 @@ public class CustomGearListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Grace of the Deep (boots) — reconcile loop + immediate combat strip
+    //  Grace of the Deep (boots) - reconcile loop + immediate combat strip
     // ═══════════════════════════════════════════════════════
 
     private void reconcile() {
@@ -208,10 +208,10 @@ public class CustomGearListener implements Listener {
                 }
                 if (!Boolean.TRUE.equals(graceSuspended.get(id))) {
                     graceSuspended.put(id, true);
-                    player.sendMessage(Component.text("Grace of the Deep suspended — you're in combat.", NamedTextColor.AQUA));
+                    player.sendMessage(Component.text("Grace of the Deep suspended: you're in combat.", NamedTextColor.AQUA));
                 }
             } else {
-                // Keep Dolphin's Grace topped up (short duration, refreshed — self-expires cleanly).
+                // Keep Dolphin's Grace topped up (short duration, refreshed - self-expires cleanly).
                 player.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, duration, 0, true, false, true));
                 graceApplied.add(id);
                 if (Boolean.TRUE.equals(graceSuspended.get(id))) {
@@ -240,7 +240,7 @@ public class CustomGearListener implements Listener {
         }
         if (!Boolean.TRUE.equals(graceSuspended.get(id))) {
             graceSuspended.put(id, true);
-            player.sendMessage(Component.text("Grace of the Deep suspended — you're in combat.", NamedTextColor.AQUA));
+            player.sendMessage(Component.text("Grace of the Deep suspended: you're in combat.", NamedTextColor.AQUA));
         }
     }
 
@@ -250,7 +250,7 @@ public class CustomGearListener implements Listener {
         }
     }
 
-    /** Only removes Dolphin's Grace that we applied — never one earned from a real dolphin. */
+    /** Only removes Dolphin's Grace that we applied - never one earned from a real dolphin. */
     private void removeOurGrace(Player player) {
         player.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
     }
@@ -305,7 +305,7 @@ public class CustomGearListener implements Listener {
         if (threshold >= max) {
             plugin.getLogger().warning("Custom gear (Scarred): scarred-threshold is " + threshold
                     + ", which is at or above the chestplate's max durability of " + max
-                    + " — clamping to " + (max - 1) + ". Lower the config value.");
+                    + ". Clamping to " + (max - 1) + ". Lower the config value.");
             threshold = max - 1;
         }
         if (threshold < 1) threshold = 1;
@@ -323,7 +323,7 @@ public class CustomGearListener implements Listener {
         double effectiveHealth = player.getHealth() + player.getAbsorptionAmount();
         if (effectiveHealth - event.getFinalDamage() > 0) return;
 
-        // A real Totem of Undying always wins — let vanilla resurrection consume it.
+        // A real Totem of Undying always wins - let vanilla resurrection consume it.
         if (isHoldingTotem(player)) return;
 
         ItemStack helmet = player.getInventory().getHelmet();
@@ -359,7 +359,7 @@ public class CustomGearListener implements Listener {
         player.sendMessage(Component.text("Second Wind saved you! ", NamedTextColor.AQUA)
                 .append(remaining > 0
                         ? Component.text(remaining + " charge" + (remaining == 1 ? "" : "s") + " left.", NamedTextColor.GRAY)
-                        : Component.text("No charges left — the crown is spent.", NamedTextColor.RED)));
+                        : Component.text("No charges left. The crown is spent.", NamedTextColor.RED)));
     }
 
     private void updateChargesLore(ItemMeta meta, int remaining) {
@@ -442,7 +442,7 @@ public class CustomGearListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Boots — No Fall Damage  /  Leggings — Double Jump
+    //  Boots - No Fall Damage  /  Leggings - Double Jump
     // ═══════════════════════════════════════════════════════
 
     /**
@@ -496,7 +496,7 @@ public class CustomGearListener implements Listener {
 
     /**
      * Keeps the flight flag in sync with the leggings. Also clears a stale double-jump marker once
-     * the player is back on the ground — done here (on the 1s reconcile) rather than in the move
+     * the player is back on the ground - done here (on the 1s reconcile) rather than in the move
      * handler so it can never race ahead of the landing's fall-damage event.
      */
     private void manageDoubleJumpFlight(Player player, boolean leggings) {
@@ -511,7 +511,7 @@ public class CustomGearListener implements Listener {
         }
     }
 
-    /** Survival/adventure only — creative and spectator fly for real and must never be touched. */
+    /** Survival/adventure only - creative and spectator fly for real and must never be touched. */
     private boolean isFlightManageable(Player player) {
         GameMode mode = player.getGameMode();
         return mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE;
@@ -523,7 +523,7 @@ public class CustomGearListener implements Listener {
         if (!player.getAllowFlight()) player.setAllowFlight(true);
     }
 
-    /** Revokes only a flight flag we granted — never one from creative or another plugin. */
+    /** Revokes only a flight flag we granted - never one from creative or another plugin. */
     private void revokeFlight(Player player) {
         if (!flightGranted.remove(player.getUniqueId())) return;
         if (isFlightManageable(player)) {
@@ -533,7 +533,7 @@ public class CustomGearListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Helmet — Deep Sight
+    //  Helmet - Deep Sight
     // ═══════════════════════════════════════════════════════
 
     /**
@@ -571,7 +571,7 @@ public class CustomGearListener implements Listener {
         lastRevealedCount.put(wearer.getUniqueId(), revealed);
         if (revealed <= 0) return;
         actionBar(wearer, Component.text(
-                "Deep Sight — revealing " + revealed + " player" + (revealed == 1 ? "" : "s"),
+                "Deep Sight: revealing " + revealed + " player" + (revealed == 1 ? "" : "s"),
                 NamedTextColor.YELLOW));
     }
 
@@ -585,7 +585,7 @@ public class CustomGearListener implements Listener {
         Integer last = lastScarredBucket.get(player.getUniqueId());
         if (last != null && last == bucket) return;
         lastScarredBucket.put(player.getUniqueId(), bucket);
-        actionBar(player, Component.text("Scarred — reducing " + Math.round(reduction * 100) + "% damage", NamedTextColor.RED));
+        actionBar(player, Component.text("Scarred: reducing " + Math.round(reduction * 100) + "% damage", NamedTextColor.RED));
     }
 
     /** Actionbar showing the current outnumbered stack when it changes. */

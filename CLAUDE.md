@@ -37,6 +37,7 @@ me.Beheld.smpUtils/
 ├── GuiManager.java            — all GUI logic, submenus, click handling
 
 ├── CombatManager.java         — combat tag, shield delay tracking
+├── CombatCommand.java         — /combat, tags yourself for testing
 
 ├── MaceManager.java           — mace damage tracking
 
@@ -53,9 +54,11 @@ me.Beheld.smpUtils/
 ├── crown/                     — The Crown: Crown, CrownListener, CrownKitStore (crown.yml), CrownCommand
 ├── bypass/                    — restriction bypass: BypassManager (bypass.yml), BypassType, BypassCommand
 ├── api/                       — public API: PvpService (PvP exemptions)
-├── altar/                     — altar crafting system (AltarManager, AltarDisplayController, etc.)
+├── altar/                     — altar crafting system (AltarManager, AltarDisplayController, AltarMenu, etc.) and RecipeBookCommand (/recipes)
 
 ├── economy/                    — money system: EconomyManager (economy.yml), VaultEconomyProvider, TabListManager, KillRewardListener, EconomyCommand
+
+├── team/                       — teams: Team, TeamStore (teams.yml), TeamService (all rules), TeamChests, TeamMenus (/team GUI), TabNames (the only place that sets tab-list names, Crown included; also drives Nametags), Nametags (team tag above heads via main-scoreboard teams named smputils_t<id>; never touches other plugins' scoreboard teams), TeamListener, TeamCommand
 
 ├── auction/                    — auction house: AuctionService, AuctionStore (auctions.yml), models, gui/ menus, AuctionCommand
 
@@ -266,6 +269,7 @@ me.Beheld.smpUtils/
 | Economy / money | economy/\* | `economy-\*`, stored in `economy.yml` |
 
 | Auction house | auction/\* | `auction-house-enabled`, `auction.\*`, stored in `auctions.yml` |
+| Teams | team/\* | `teams-enabled`, `teams.\*`, stored in `teams.yml` |
 | The Crown | crown/\* | `crown.\*`, cooldowns in `crown.yml` |
 | Restriction bypass | bypass/\* | `bypass-enabled`, roster in `bypass.yml`, `smputils.bypass.\*` perms |
 | PvP exemption API | api/PvpService | in-memory only, no config |

@@ -14,6 +14,10 @@ commands:
     description: Manage which players are excused from the plugin's restrictions
     usage: /bypass add <player> | remove <player> | list | check [player] | groups
     permission: smputils.bypass.manage
+  combat:
+    description: Put yourself in or out of combat, for testing
+    usage: /combat [seconds] | off
+    permission: smputils.combat
   smputils:
     description: Open the SMP Utils management GUI
     usage: /smputils | /smputils pvpexempt <add|remove|list> <player> [reason]
@@ -31,24 +35,44 @@ commands:
     usage: /villagertrust <player> | remove <player> | list
     permission: smputils.villagers
   altarrecipes:
-    description: View every altar recipe (read-only, available to all players)
+    description: View every special item, custom and altar recipe (read-only, available to all players)
     usage: /altarrecipes
     aliases: [altarbook, recipes]
     permission: smputils.altarrecipes
   start:
-    description: Begin the round — expand the world border and start the grace period
+    description: "Begin the round: expand the world border and start the grace period"
     usage: /start
   removegrace:
     description: Remove new-player grace protection (and soft deaths) from a player
     usage: /removegrace <player>
     aliases: [endgrace]
   customgear:
-    description: Give the custom Leviathan netherite armour set (bypasses netherite bans)
-    usage: /customgear [player]
+    description: Give the custom Leviathan netherite armour set, or a special item
+    usage: /customgear [player] [set|harness|pickaxe]
   ah:
     description: Open the auction house
     usage: /ah [sell <price> | cancel]
     aliases: [auction, auctionhouse]
+  team:
+    description: Open the team menu, or manage your team
+    usage: /team [help]
+    aliases: [teams]
+    permission: smputils.teams
+  teamchat:
+    description: Talk to your team, or toggle team chat
+    usage: /teamchat [message]
+    aliases: [tc]
+    permission: smputils.teams
+  allychat:
+    description: Talk to your team and its allies, or toggle ally chat
+    usage: /allychat [message]
+    aliases: [ac]
+    permission: smputils.teams
+  teamadmin:
+    description: Manage any team (admin)
+    usage: /teamadmin setsize|join|transfer|disband|spy
+    aliases: [ta]
+    permission: smputils.teams.admin
   balance:
     description: View your money balance
     usage: /balance [player]
@@ -81,8 +105,17 @@ permissions:
     description: Allows claiming villagers by shift-right-clicking them.
     default: true
   smputils.altarrecipes:
-    description: Allows viewing the read-only altar recipe book with /altarrecipes.
+    description: Allows viewing the read-only recipe book with /recipes.
     default: true
+  smputils.teams:
+    description: Allows using teams, team chat and ally chat.
+    default: true
+  smputils.teams.admin:
+    description: Allows managing every team with /teamadmin.
+    default: op
+  smputils.teams.nocooldown:
+    description: Excuses the holder from the team home and warp cooldown.
+    default: false
   smputils.eco:
     description: Allows managing other players' balances with /eco.
     default: op
@@ -94,6 +127,9 @@ permissions:
     default: op
   smputils.crown.give:
     description: Allows spawning The Crown with /crown give.
+    default: op
+  smputils.combat:
+    description: Allows putting yourself in combat with /combat, for testing.
     default: op
   smputils.bypass.manage:
     description: Allows managing the restriction bypass list with /bypass.

@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code /customgear [player]} — gives the full custom "Leviathan" netherite armour set to the
- * sender, or to the named target. Op/console only, mirroring the plugin's other admin commands.
+ * {@code /customgear [player] [set|harness|pickaxe]} - gives the full custom "Leviathan" netherite
+ * armour set (or one special item) to the sender, or to the named target. Op/console only, mirroring the plugin's other admin commands.
  */
 public class CustomGearCommand implements org.bukkit.command.CommandExecutor, TabCompleter {
 
@@ -48,12 +48,32 @@ public class CustomGearCommand implements org.bukkit.command.CommandExecutor, Ta
             return true;
         }
 
-        for (ItemStack piece : CustomGear.createFullSet(plugin)) {
-            giveOrDrop(target, piece);
+        ItemStack[] items;
+        String what;
+        switch (args.length < 2 ? "set" : args[1].toLowerCase()) {
+            case "set" -> {
+                items = CustomGear.createFullSet(plugin);
+                what = "the Leviathan set";
+            }
+            case "harness" -> {
+                items = new ItemStack[]{SpecialItem.GHAST_HARNESS.create(plugin)};
+                what = "a Netherite Ghast Harness";
+            }
+            case "pickaxe" -> {
+                items = new ItemStack[]{SpecialItem.AMETHYST_PICKAXE.create(plugin)};
+                what = "an Amethyst Pickaxe";
+            }
+            default -> {
+                sender.sendMessage(Component.text("Usage: /customgear [player] [set|harness|pickaxe]", NamedTextColor.RED));
+                return true;
+            }
         }
-        target.sendMessage(Component.text("You received the Leviathan armour set!", NamedTextColor.AQUA));
+        for (ItemStack item : items) {
+            giveOrDrop(target, item);
+        }
+        target.sendMessage(Component.text("You received " + what + "!", NamedTextColor.AQUA));
         if (sender != target) {
-            sender.sendMessage(Component.text("Gave the Leviathan set to ", NamedTextColor.GRAY)
+            sender.sendMessage(Component.text("Gave " + what + " to ", NamedTextColor.GRAY)
                     .append(Component.text(target.getName(), NamedTextColor.YELLOW))
                     .append(Component.text(".", NamedTextColor.GRAY)));
         }
@@ -69,8 +89,11 @@ public class CustomGearCommand implements org.bukkit.command.CommandExecutor, Ta
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if ((!sender.isOp() && !sender.hasPermission("smputils.customgear")) || args.length != 1) {
+        if ((!sender.isOp() && !sender.hasPermission("smputils.customgear")) || args.length < 1 || args.length > 2) {
             return Collections.emptyList();
+        }
+        if (args.length == 2) {
+            return List.of("set", "harness", "pickaxe").stream().filter(s -> s.startsWith(args[1].toLowerCase())).toList();
         }
         String prefix = args[0].toLowerCase();
         List<String> matches = new ArrayList<>();

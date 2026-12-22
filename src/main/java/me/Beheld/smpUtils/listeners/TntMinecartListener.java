@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * TNT minecart controls. Ports CartNerfer's ignite-source tracking system (so a cart's ignition
- * cause — flint/steel, bow, crossbow, etc. — can be identified) and layers three GUI-controlled
+ * cause - flint/steel, bow, crossbow, etc. - can be identified) and layers three GUI-controlled
  * options on top: a damage on/off toggle, a max-damage cap, and bow/crossbow insta-detonation.
  */
 public class TntMinecartListener implements Listener {
@@ -190,7 +190,7 @@ public class TntMinecartListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Option 1 + 2 — damage toggle and max-damage cap
+    //  Option 1 + 2 - damage toggle and max-damage cap
     // ═══════════════════════════════════════════════════════
 
     @EventHandler
@@ -202,7 +202,7 @@ public class TntMinecartListener implements Listener {
             event.setDamage(0.0);
             return;
         }
-        // Damage allowed — cap it
+        // Damage allowed - cap it
         event.setDamage(Math.min(event.getDamage(), configManager.getTntCartMaxDamage()));
     }
 

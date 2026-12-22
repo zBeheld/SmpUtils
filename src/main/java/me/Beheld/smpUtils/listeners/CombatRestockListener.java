@@ -28,7 +28,7 @@ import java.util.UUID;
  * When restocking is disabled ({@code combat.restocking-enabled: false}), stops combat-tagged
  * players from opening storage containers so they can't refill their inventory mid-fight. Blocks
  * both the container GUI ({@link InventoryOpenEvent}) and the block right-click that opens it
- * ({@link PlayerInteractEvent}). Only item storage is blocked — the player's own inventory,
+ * ({@link PlayerInteractEvent}). Only item storage is blocked - the player's own inventory,
  * crafting tables, anvils and other utility blocks are left alone.
  *
  * <p>This is independent of {@link StorageBanListener}: an outright storage ban there still wins.
@@ -75,7 +75,7 @@ public class CombatRestockListener implements Listener {
     }
 
     // Belt-and-braces: deny the right-click that would open a storage block. Also covers ender
-    // chests and decorated pots cleanly. NB: do not use ignoreCancelled — for RIGHT_CLICK_BLOCK
+    // chests and decorated pots cleanly. NB: do not use ignoreCancelled - for RIGHT_CLICK_BLOCK
     // the interacted-block result is what opens the container.
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {

@@ -66,7 +66,7 @@ public class CombatLogListener implements Listener {
                     ThreadLocalRandom.current().nextDouble(-0.3, 0.3)
             );
             dropped.setVelocity(velocity);
-            // Short pickup delay, like a normal death drop. NB: do NOT use 6000 (5 min) here —
+            // Short pickup delay, like a normal death drop. NB: do NOT use 6000 (5 min) here -
             // vanilla items also despawn after 6000 ticks, so a 5-minute pickup delay means the
             // item despawns the instant it becomes pickable and can never actually be collected.
             dropped.setPickupDelay(10);

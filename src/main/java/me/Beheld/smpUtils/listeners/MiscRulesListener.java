@@ -79,7 +79,7 @@ public class MiscRulesListener implements Listener {
     }
 
     /**
-     * When enabled, obfuscates the name of any invisible combatant in the death message — both the
+     * When enabled, obfuscates the name of any invisible combatant in the death message - both the
      * victim (when they die invisible) and the killer (when they get a kill while invisible). The
      * killer may be a player or a living mob; players holding {@link #OBFUSCATE_BYPASS_PERMISSION}
      * are never hidden. The replacement text comes from the configurable obfuscation format.

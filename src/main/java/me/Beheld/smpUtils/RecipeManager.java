@@ -1,5 +1,6 @@
 package me.Beheld.smpUtils;
 
+import me.Beheld.smpUtils.customgear.SpecialItem;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -8,7 +9,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Registers / unregisters the optional crafting recipes (Easy Gaps, Easy Webs) based on config.
+ * Registers / unregisters the optional crafting recipes (Easy Gaps, Easy Webs, the special items...) based on config.
  * Safe to call repeatedly: existing copies are removed first, then enabled ones re-added.
  */
 public final class RecipeManager {
@@ -38,6 +39,11 @@ public final class RecipeManager {
         Bukkit.removeRecipe(websKey(plugin));
         Bukkit.removeRecipe(goldenHeadKey(plugin));
         Bukkit.removeRecipe(breezeRodsKey(plugin));
+
+        for (SpecialItem item : SpecialItem.values()) {
+            Bukkit.removeRecipe(item.recipeKey(plugin));
+            if (item.isCraftable(config)) Bukkit.addRecipe(item.recipe(plugin));
+        }
 
         if (config.isEasyGapsEnabled()) {
             // Cross of gold ingots around an apple → golden apple (corners empty)

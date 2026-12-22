@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Factory and identity helpers for <b>The Crown</b> — a single unique netherite helmet.
+ * Factory and identity helpers for <b>The Crown</b> - a single unique netherite helmet.
  *
  * <p>The Crown carries its <b>own</b> PDC marker ({@code crown}), deliberately <em>not</em> the
  * Leviathan set's {@code custom_gear} byte. Reusing that marker would make every
@@ -27,8 +27,8 @@ import java.util.List;
  * Leviathan set's helmet is already called "Leviathan Crown"; see the README for that collision.</p>
  *
  * <p>The Crown is <b>unbreakable</b> and is meant to be <b>unique</b>. Uniqueness is enforced at the
- * point of creation — {@code /crown give} refuses while one already exists, tracked by a flag in
- * {@link CrownStore} — rather than by hunting down and deleting duplicates, which would risk
+ * point of creation - {@code /crown give} refuses while one already exists, tracked by a flag in
+ * {@link CrownStore} - rather than by hunting down and deleting duplicates, which would risk
  * destroying a player's item on a false positive.</p>
  *
  * <p>The abilities live in {@link CrownListener}; this class only builds the item and reads its
@@ -72,14 +72,14 @@ public final class Crown {
         lore.add(Component.text("The mark of the sovereign", NamedTextColor.DARK_GRAY)
                 .decoration(TextDecoration.ITALIC, false));
         lore.add(Component.empty());
-        lore.add(ability("You glow — everyone can see the king"));
+        lore.add(ability("You glow: everyone can see the king"));
         lore.add(ability("+5 hearts"));
         lore.add(ability("Your name burns gold in the tab list"));
-        lore.add(ability("Outnumbered — +melee damage per nearby player"));
-        lore.add(ability("Nether sight — /crown coords"));
+        lore.add(ability("Outnumbered: +melee damage per nearby player"));
+        lore.add(ability("Nether sight: /crown coords"));
         lore.add(detail("Lists every player in the Nether, while"));
         lore.add(detail("you are wearing this in the Nether"));
-        lore.add(ability("Tribute — /crown kit, once a day"));
+        lore.add(ability("Tribute: /crown kit, once a day"));
         lore.add(ability("Unbreakable, and one of a kind"));
         lore.add(Component.empty());
         lore.add(ability("Rule Veto"));

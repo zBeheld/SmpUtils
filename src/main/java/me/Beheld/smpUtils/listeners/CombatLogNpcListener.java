@@ -22,7 +22,7 @@ import java.util.UUID;
  * <ul>
  *   <li>killing one marks its owner to die on their next login,</li>
  *   <li>logging back in before it dies removes it and voids the punishment,</li>
- *   <li>right-clicking one does nothing — it is a marker, not a trader.</li>
+ *   <li>right-clicking one does nothing - it is a marker, not a trader.</li>
  * </ul>
  */
 public class CombatLogNpcListener implements Listener {
@@ -61,7 +61,7 @@ public class CombatLogNpcListener implements Listener {
         }
 
         Bukkit.broadcast(Component.text(name, NamedTextColor.YELLOW)
-                .append(Component.text("'s combat-log villager was killed — their gear dropped.",
+                .append(Component.text("'s combat-log villager was killed, and their gear dropped.",
                         NamedTextColor.RED)));
     }
 
@@ -83,10 +83,10 @@ public class CombatLogNpcListener implements Listener {
             return;
         }
 
-        // Came back before anyone killed it — the villager goes away and the gear comes back.
+        // Came back before anyone killed it - the villager goes away and the gear comes back.
         if (npcs.reclaimFor(player)) {
             player.sendMessage(Component.text(
-                    "You made it back before your combat-log villager was killed — gear returned.",
+                    "You made it back before your combat-log villager was killed. Gear returned.",
                     NamedTextColor.GREEN));
             return;
         }
@@ -94,7 +94,7 @@ public class CombatLogNpcListener implements Listener {
         // Its timer ran out un-killed, so the gear it was holding is owed back.
         if (npcs.payOutPendingReturn(player)) {
             player.sendMessage(Component.text(
-                    "Your combat-log villager expired un-killed — gear returned.", NamedTextColor.GREEN));
+                    "Your combat-log villager expired un-killed. Gear returned.", NamedTextColor.GREEN));
         }
     }
 

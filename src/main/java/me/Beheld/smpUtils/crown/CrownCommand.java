@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code /crown} — the Crown's player-facing abilities, plus an admin spawn.
+ * {@code /crown} - the Crown's player-facing abilities, plus an admin spawn.
  *
  * <pre>
  * /crown coords          every player in the Nether, with coordinates and distance
@@ -29,12 +29,12 @@ import java.util.Map;
  * </pre>
  *
  * <p><b>Only one Crown may exist.</b> {@code give} refuses while {@link CrownStore#crownExists()} is
- * set, so uniqueness is enforced by never creating a second rather than by deleting duplicates —
+ * set, so uniqueness is enforced by never creating a second rather than by deleting duplicates -
  * which would risk destroying a player's item on a false positive. If the Crown was genuinely
  * destroyed (lava, void), {@code /crown give <player> force} overrides.</p>
  *
  * <p>{@code coords} and {@code kit} both check that the Crown is worn <b>at the moment the command
- * runs</b>, read live from the helmet slot rather than from any cached wearer state — so taking the
+ * runs</b>, read live from the helmet slot rather than from any cached wearer state - so taking the
  * Crown off and running the command immediately does not work.</p>
  *
  * <p>Nether sight is a command rather than a persistent sidebar or action-bar display on purpose: the
@@ -87,14 +87,14 @@ public final class CrownCommand implements CommandExecutor, TabCompleter {
     private void usage(CommandSender sender) {
         sender.sendMessage(Component.text(Crown.DISPLAY_NAME, NamedTextColor.GOLD, TextDecoration.BOLD));
         sender.sendMessage(Component.text("/crown coords", NamedTextColor.YELLOW)
-                .append(Component.text(" — players in the Nether (while worn, in the Nether)",
+                .append(Component.text(" - players in the Nether (while worn, in the Nether)",
                         NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/crown kit", NamedTextColor.YELLOW)
-                .append(Component.text(" — the tribute kit, once every "
+                .append(Component.text(" - the tribute kit, once every "
                         + config.getCrownKitCooldownHours() + "h", NamedTextColor.GRAY)));
         if (sender.isOp() || sender.hasPermission("smputils.crown.give")) {
             sender.sendMessage(Component.text("/crown give [player] [force]", NamedTextColor.YELLOW)
-                    .append(Component.text(" — spawn the Crown (only one may exist)",
+                    .append(Component.text(" - spawn the Crown (only one may exist)",
                             NamedTextColor.GRAY)));
         }
     }
@@ -155,7 +155,7 @@ public final class CrownCommand implements CommandExecutor, TabCompleter {
             int y = other.getLocation().getBlockY();
             int z = other.getLocation().getBlockZ();
             Component line = Component.text("  " + other.getName(), NamedTextColor.YELLOW)
-                    .append(Component.text(" — " + x + ", " + y + ", " + z, NamedTextColor.WHITE));
+                    .append(Component.text(": " + x + ", " + y + ", " + z, NamedTextColor.WHITE));
             // Distance is only meaningful inside one world; players in a different Nether world
             // (a multiverse setup) still get listed, just without a misleading number.
             if (other.getWorld().equals(player.getWorld())) {
@@ -185,7 +185,7 @@ public final class CrownCommand implements CommandExecutor, TabCompleter {
 
         List<ItemStack> items = config.getCrownKitItems();
         if (items.isEmpty()) {
-            player.sendMessage(Component.text("The tribute kit is empty — ask an admin to configure it.",
+            player.sendMessage(Component.text("The tribute kit is empty. Ask an admin to configure it.",
                     NamedTextColor.RED));
             return;
         }
@@ -271,7 +271,7 @@ public final class CrownCommand implements CommandExecutor, TabCompleter {
         // second one is safe; going the other way and deleting a duplicate could destroy the real
         // Crown on a false positive, which is why that is not done.
         if (kitStore.crownExists() && !force) {
-            sender.sendMessage(Component.text(Crown.DISPLAY_NAME + " already exists — only one may.",
+            sender.sendMessage(Component.text(Crown.DISPLAY_NAME + " already exists, and only one may.",
                     NamedTextColor.RED));
             sender.sendMessage(Component.text("If it was genuinely destroyed, run /crown give "
                     + target.getName() + " force.", NamedTextColor.GRAY));
@@ -292,7 +292,7 @@ public final class CrownCommand implements CommandExecutor, TabCompleter {
         kitStore.setCrownExists(true);
         if (force) {
             plugin.getLogger().warning(sender.getName() + " force-spawned " + Crown.DISPLAY_NAME
-                    + " for " + target.getName() + " — if the previous one still exists, there are now two.");
+                    + " for " + target.getName() + ". If the previous one still exists, there are now two.");
         }
         // Even with the guard above, a duplicate can arrive by other routes (creative copy, an
         // inventory editor), so this still reports rather than assuming the guard was enough.

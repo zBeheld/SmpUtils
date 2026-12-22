@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * ({@code "yourplugin:what"}) so yours is distinguishable from everyone else's.</p>
  *
  * <p><b>Exemptions are in-memory only.</b> They are dropped when the player quits and when the
- * plugin disables — this is temporary state, not a persisted rule. Re-apply them if you need them to
+ * plugin disables - this is temporary state, not a persisted rule. Re-apply them if you need them to
  * outlive a reconnect.</p>
  *
  * <p>Thread-safe: backed by concurrent collections, so it is safe to call from async tasks.</p>
@@ -72,7 +72,7 @@ public class PvpService {
         plugin.getLogger().fine(() -> "PvP exemption removed: " + player + " reason=" + reason);
     }
 
-    /** Removes one reason from every player at once — handy when your feature shuts down. */
+    /** Removes one reason from every player at once - handy when your feature shuts down. */
     public void clearReason(String reason) {
         if (reason == null) return;
         exemptions.entrySet().removeIf(entry -> {
@@ -96,7 +96,7 @@ public class PvpService {
         return Collections.unmodifiableSet(new HashSet<>(reasons));
     }
 
-    /** Every player currently exempt — a snapshot, safe to iterate. */
+    /** Every player currently exempt - a snapshot, safe to iterate. */
     public Set<UUID> exemptPlayers() {
         return Collections.unmodifiableSet(new HashSet<>(exemptions.keySet()));
     }

@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * {@code /bypass} — manages the roster of players excused from the plugin's restrictions.
+ * {@code /bypass} - manages the roster of players excused from the plugin's restrictions.
  *
  * <pre>
  * /bypass add &lt;player&gt;      put a player on the list (all restriction groups)
@@ -71,17 +71,17 @@ public final class BypassCommand implements CommandExecutor, TabCompleter {
     private void usage(CommandSender sender) {
         sender.sendMessage(Component.text("Restriction bypass", NamedTextColor.GOLD, TextDecoration.BOLD));
         sender.sendMessage(Component.text("/bypass add <player>", NamedTextColor.YELLOW)
-                .append(Component.text(" — excuse them from every restriction", NamedTextColor.GRAY)));
+                .append(Component.text(" - excuse them from every restriction", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bypass remove <player>", NamedTextColor.YELLOW)
-                .append(Component.text(" — put them back under the rules", NamedTextColor.GRAY)));
+                .append(Component.text(" - put them back under the rules", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bypass list", NamedTextColor.YELLOW)
-                .append(Component.text(" — who is currently listed", NamedTextColor.GRAY)));
+                .append(Component.text(" - who is currently listed", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bypass check [player]", NamedTextColor.YELLOW)
-                .append(Component.text(" — what they bypass, and why", NamedTextColor.GRAY)));
+                .append(Component.text(" - what they bypass, and why", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bypass groups", NamedTextColor.YELLOW)
-                .append(Component.text(" — restriction groups & permission nodes", NamedTextColor.GRAY)));
+                .append(Component.text(" - restriction groups & permission nodes", NamedTextColor.GRAY)));
         if (!config.isBypassEnabled()) {
-            sender.sendMessage(Component.text("Note: bypassing is switched OFF in /smputils — nobody is "
+            sender.sendMessage(Component.text("Note: bypassing is switched OFF in /smputils, so nobody is "
                     + "being excused right now.", NamedTextColor.RED));
         }
     }
@@ -144,7 +144,7 @@ public final class BypassCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Component.text("  • " + name, NamedTextColor.YELLOW));
         }
         if (!config.isBypassEnabled()) {
-            sender.sendMessage(Component.text("Bypassing is switched OFF — none of these are in force.",
+            sender.sendMessage(Component.text("Bypassing is switched OFF, so none of these are in force.",
                     NamedTextColor.RED));
         }
     }
@@ -168,7 +168,7 @@ public final class BypassCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!config.isBypassEnabled()) {
-            sender.sendMessage(Component.text("Bypassing is switched OFF in /smputils — "
+            sender.sendMessage(Component.text("Bypassing is switched OFF in /smputils, so "
                     + target.getName() + " bypasses nothing.", NamedTextColor.RED));
             return;
         }
@@ -198,7 +198,7 @@ public final class BypassCommand implements CommandExecutor, TabCompleter {
                 + "narrower bypass:", NamedTextColor.DARK_GRAY));
         for (BypassType type : BypassType.values()) {
             sender.sendMessage(Component.text("  " + type.label(), NamedTextColor.YELLOW)
-                    .append(Component.text(" — " + type.permission(), NamedTextColor.GRAY)));
+                    .append(Component.text(": " + type.permission(), NamedTextColor.GRAY)));
             sender.sendMessage(Component.text("    " + type.description(), NamedTextColor.DARK_GRAY));
         }
     }

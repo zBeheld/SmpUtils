@@ -23,7 +23,7 @@ import java.util.UUID;
  * All auction business logic: create / buy / cancel / collect plus the expiry sweep.
  *
  * <p>Every operation runs on the main thread (driven by GUI clicks and commands), so listing-state
- * changes and economy transfers are naturally serialized — two players clicking "buy" on the same
+ * changes and economy transfers are naturally serialized - two players clicking "buy" on the same
  * listing are processed one after another, and the second sees it already SOLD. No locking needed.
  * The store persists asynchronously.</p>
  */

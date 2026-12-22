@@ -32,7 +32,7 @@ public final class WorldRules {
 
     /**
      * Applies the locator bar to one player based on the dimension they are currently in. Because
-     * this is dimension-dependent it has to be re-applied on join, world change and respawn — see
+     * this is dimension-dependent it has to be re-applied on join, world change and respawn - see
      * {@code LocatorBarListener}.
      */
     public static void applyLocatorBar(final ConfigManager config, final Player player) {

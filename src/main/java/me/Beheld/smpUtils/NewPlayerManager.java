@@ -148,7 +148,7 @@ public class NewPlayerManager {
 
         if (state == null) {
             // We've never tracked this player. Only treat them as new if the server itself has never
-            // seen them either — hasPlayedBefore() is false only on a genuine first-ever login. Anyone
+            // seen them either - hasPlayedBefore() is false only on a genuine first-ever login. Anyone
             // who joined before this feature existed is recorded as seen but granted nothing.
             if (player.hasPlayedBefore()) {
                 states.put(uuid, new PlayerState(0, 0L));
@@ -167,7 +167,7 @@ public class NewPlayerManager {
             if (charges > 0) {
                 player.sendMessage(Component.text("You have ", NamedTextColor.GRAY)
                         .append(Component.text(charges + " soft-death charge" + (charges == 1 ? "" : "s"), NamedTextColor.AQUA))
-                        .append(Component.text(" — dying keeps your items until they run out.", NamedTextColor.GRAY)));
+                        .append(Component.text(". Dying keeps your items until they run out.", NamedTextColor.GRAY)));
             }
             if (graceEnd > 0) {
                 player.sendMessage(Component.text("You're protected: PvP is off for you for ", NamedTextColor.GRAY)
@@ -177,7 +177,7 @@ public class NewPlayerManager {
             return;
         }
 
-        // Returning player — resolve grace that may have elapsed while they were offline.
+        // Returning player - resolve grace that may have elapsed while they were offline.
         if (state.graceEnd > 0 && System.currentTimeMillis() >= state.graceEnd) {
             expireGrace(player, state);
         }
@@ -210,7 +210,7 @@ public class NewPlayerManager {
         int left = state.charges;
         Component subtitle = left > 0
                 ? Component.text(left + " charge" + (left == 1 ? "" : "s") + " left", NamedTextColor.AQUA)
-                : Component.text("No charges left — your next death is real", NamedTextColor.RED);
+                : Component.text("No charges left. Your next death is real", NamedTextColor.RED);
         player.showTitle(Title.title(
                 Component.text("Soft Death", NamedTextColor.GREEN, TextDecoration.BOLD),
                 subtitle,

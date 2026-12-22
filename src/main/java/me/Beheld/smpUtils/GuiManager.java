@@ -5,6 +5,8 @@ import me.Beheld.smpUtils.bypass.BypassManager;
 import me.Beheld.smpUtils.bypass.BypassType;
 import me.Beheld.smpUtils.altar.RecipeGuiListener;
 import me.Beheld.smpUtils.listeners.VillagerRestockListener;
+import me.Beheld.smpUtils.team.Team;
+import me.Beheld.smpUtils.team.TeamService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -19,6 +21,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -32,6 +35,10 @@ import org.bukkit.potion.PotionType;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
 
 public class GuiManager implements Listener {
 
@@ -42,6 +49,9 @@ public class GuiManager implements Listener {
     private static final String PVP_TIMER_GUI_TITLE = "Combat Timer";
     private static final String MISC_GUI_TITLE = "Misc";
     private static final String BYPASS_GUI_TITLE = "Bypass Players";
+    private static final String TEAMS_GUI_TITLE = "Team Settings";
+    private static final String TEAM_LIST_GUI_TITLE = "Manage Teams";
+    private static final String TEAM_EDIT_GUI_TITLE = "Manage Team";
     private static final String START_GUI_TITLE = "Start Options";
     private static final String AFK_GUI_TITLE = "AFK Protection";
     private static final String LOCATOR_GUI_TITLE = "Locator Bar";
@@ -51,6 +61,7 @@ public class GuiManager implements Listener {
     private static final String NEW_PLAYER_GUI_TITLE = "New Player Settings";
     private static final String STARTER_KIT_GUI_TITLE = "Starter Kit";
     private static final String ALTARS_GUI_TITLE = "Altars";
+    private static final String ALTAR_EDIT_GUI_TITLE = "Manage Altar";
     private static final String POTION_GUI_TITLE = "Potion Bans";
     private static final String MACE_GUI_TITLE = "Mace Settings";
     private static final String ENCHANT_GUI_TITLE = "Enchant Limits";
@@ -73,6 +84,9 @@ public class GuiManager implements Listener {
     private static final int PVP_TIMER_GUI_SIZE = 27; // 3 rows
     private static final int MISC_GUI_SIZE = 54; // 6 rows
     private static final int BYPASS_GUI_SIZE = 54; // 6 rows
+    private static final int TEAMS_GUI_SIZE = 54; // 6 rows
+    private static final int TEAM_EDIT_GUI_SIZE = 27; // 3 rows
+    private static final int ALTAR_EDIT_GUI_SIZE = 27; // 3 rows
     private static final int START_GUI_SIZE = 45; // 5 rows
     private static final int AFK_GUI_SIZE = 27; // 3 rows
     private static final int LOCATOR_GUI_SIZE = 27; // 3 rows
@@ -110,7 +124,7 @@ public class GuiManager implements Listener {
     // Track which GUI type each player has open
     private final Map<UUID, GuiType> openGuis = new HashMap<>();
 
-    private enum GuiType { MAIN, SUB, SIMPLE_COOLDOWN, COOLDOWNS, PVP, PVP_TIMER, MISC, POTIONS, MACE, ENCHANT, NETHERITE, NETHERITE_CATEGORY, TNT, DAMAGE, ALTARS, START, AFK, ITEM_LIMITS, ITEM_LIMIT_ADD, ITEM_LIMIT_EDIT, RITUALS, RITUAL_ADD, RITUAL_EDIT, STORAGE_BANS, STORAGE_BAN_ADD, NEW_PLAYER, STARTER_KIT, LOCATOR, RECIPES, CUSTOM_RECIPES, CUSTOM_RECIPE_EDIT, BYPASS }
+    private enum GuiType { MAIN, SUB, SIMPLE_COOLDOWN, COOLDOWNS, PVP, PVP_TIMER, MISC, POTIONS, MACE, ENCHANT, NETHERITE, NETHERITE_CATEGORY, TNT, DAMAGE, ALTARS, START, AFK, ITEM_LIMITS, ITEM_LIMIT_ADD, ITEM_LIMIT_EDIT, RITUALS, RITUAL_ADD, RITUAL_EDIT, STORAGE_BANS, STORAGE_BAN_ADD, NEW_PLAYER, STARTER_KIT, LOCATOR, RECIPES, CUSTOM_RECIPES, CUSTOM_RECIPE_EDIT, BYPASS, TEAMS, TEAM_LIST, TEAM_EDIT, ALTAR_EDIT }
 
     // Per-player current netherite category being edited
     private final Map<UUID, String> netheriteCategory = new HashMap<>();
@@ -138,6 +152,20 @@ public class GuiManager implements Listener {
     private static final int SLOT_MAIN_PVP = 13;       // opens the PvP sub-menu
     private static final int SLOT_MAIN_MISC = 15;      // opens the Misc sub-menu
     private static final int SLOT_MAIN_BYPASS = 10;    // opens the Bypass Players sub-menu
+    private static final int SLOT_MAIN_TEAMS = 16;     // opens the Teams sub-menu
+
+    // ── Teams sub-menu slots (the settings themselves carry their slot, see teamToggles()) ──
+    private static final int SLOT_TEAMS_MANAGE = 13;
+    private static final int SLOT_TEAM_LIST_PREV = 45;
+    private static final int SLOT_TEAM_LIST_NEXT = 53;
+    private static final int SLOT_ALTAR_RECIPE = 10;
+    private static final int SLOT_ALTAR_TIME = 11;
+    private static final int SLOT_ALTAR_REUSABLE = 12;
+    private static final int SLOT_ALTAR_STAY = 13;
+    private static final int SLOT_ALTAR_REMOVE = 16;
+    private static final int SLOT_TEAM_EDIT_SIZE = 11;
+    private static final int SLOT_TEAM_EDIT_RESET = 13;
+    private static final int SLOT_TEAM_EDIT_DISBAND = 15;
 
     // ── Bypass Players sub-menu slots ──
     private static final int SLOT_BYPASS_TOGGLE = 49;  // master switch, on the bottom border
@@ -240,6 +268,8 @@ public class GuiManager implements Listener {
     private static final int SLOT_RECIPES_GAPS = 10;
     private static final int SLOT_RECIPES_WEBS = 11;
     private static final int SLOT_RECIPES_BREEZE = 12;
+    private static final int SLOT_RECIPES_HARNESS = 13;
+    private static final int SLOT_RECIPES_PICKAXE = 14;
     private static final int SLOT_RECIPES_CUSTOM = 16;   // opens the custom recipe builder
 
     // ── Custom recipe editor slots (a 3x3 grid plus a result slot; both freely editable) ──
@@ -294,9 +324,18 @@ public class GuiManager implements Listener {
     private final CustomRecipeManager customRecipeManager;
     private final BypassManager bypassManager;
     private final JavaPlugin plugin;
+    private TeamService teamService;
+
+    // Teams menus: list page, slot -> team id, the team being edited, and the setting being typed
+    private final Map<UUID, Integer> teamListPage = new HashMap<>();
+    private final Map<UUID, Map<Integer, Integer>> teamListEntries = new HashMap<>();
+    private final Map<UUID, Integer> teamEditing = new HashMap<>();
+    private final Map<UUID, Integer> teamNumberEditing = new HashMap<>();
 
     // Per-player ordered altar keys backing the Altars list GUI (slot index → key)
     private final Map<UUID, List<AltarManager.AltarKey>> altarListEntries = new HashMap<>();
+    // The altar each player is managing. Kept while they type a time in chat.
+    private final Map<UUID, AltarManager.AltarKey> altarEditing = new HashMap<>();
 
     // Per-player ordered materials backing the Item Limits list GUI (slot index → material)
     private final Map<UUID, List<Material>> itemLimitEntries = new HashMap<>();
@@ -318,7 +357,7 @@ public class GuiManager implements Listener {
     // Players currently being prompted to type a value in chat (e.g. a border radius)
     private final Map<UUID, ChatInput> pendingChatInput = new HashMap<>();
 
-    private enum ChatInput { START_BORDER, END_BORDER, COUNTDOWN_SECONDS, GRACE_SECONDS, EXPAND_SECONDS, INVIS_FORMAT, MACE_RITUAL_DURATION, AFK_THRESHOLD, NEW_PLAYER_GRACE, COBWEB_DECAY, VILLAGER_DISCOUNT, SPLASH_STRENGTH, BYPASS_ADD }
+    private enum ChatInput { START_BORDER, END_BORDER, COUNTDOWN_SECONDS, GRACE_SECONDS, EXPAND_SECONDS, INVIS_FORMAT, MACE_RITUAL_DURATION, AFK_THRESHOLD, NEW_PLAYER_GRACE, COBWEB_DECAY, VILLAGER_DISCOUNT, SPLASH_STRENGTH, BYPASS_ADD, TEAM_NUMBER, ALTAR_SECONDS }
 
     public GuiManager(JavaPlugin plugin, ConfigManager configManager, CombatManager combatManager,
                       MaceManager maceManager, AltarManager altarManager, RecipeGuiListener recipeGui,
@@ -415,7 +454,7 @@ public class GuiManager implements Listener {
     /**
      * Records the GUI a player now has open and shows it. Plays a navigation chirp whenever this
      * is a move to a <em>different</em> menu (including the first open) but stays silent on a
-     * same-menu refresh — e.g. redrawing the menu after a toggle/adjust, which already has its own
+     * same-menu refresh - e.g. redrawing the menu after a toggle/adjust, which already has its own
      * click/toggle sound. The transitioning guard keeps onInventoryClose from wiping per-player
      * state mid-swap.
      */
@@ -432,7 +471,7 @@ public class GuiManager implements Listener {
         Inventory gui = Bukkit.createInventory(null, MAIN_GUI_SIZE,
                 Component.text(MAIN_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
 
-        // Only the outer border layer — interior is left empty (no inner filler layer)
+        // Only the outer border layer - interior is left empty (no inner filler layer)
         drawOuterBorder(gui, MAIN_GUI_SIZE);
 
         // Three category buttons, centered on the middle row
@@ -474,6 +513,17 @@ public class GuiManager implements Listener {
                         Component.text("Players listed here ignore cooldowns,", NamedTextColor.GRAY),
                         Component.text("item limits, netherite bans & more", NamedTextColor.GRAY),
                         Component.text(bypassManager.size() + " listed", NamedTextColor.DARK_GRAY),
+                        Component.text("Click to open", NamedTextColor.YELLOW)
+                )
+        ));
+
+        gui.setItem(SLOT_MAIN_TEAMS, createItem(
+                Material.WHITE_BANNER,
+                "Teams",
+                List.of(
+                        statusLine("Status: ", configManager.isTeamsEnabled(), "ENABLED", "DISABLED"),
+                        Component.text("Max team size: " + configManager.getTeamMaxSize(), NamedTextColor.GRAY),
+                        Component.text("Allies, homes, chest, bank & more", NamedTextColor.GRAY),
                         Component.text("Click to open", NamedTextColor.YELLOW)
                 )
         ));
@@ -615,6 +665,275 @@ public class GuiManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
+    //  Teams sub-menu
+    // ═══════════════════════════════════════════════════════
+
+    private record TeamToggle(int slot, Material icon, String name, String description,
+                              BooleanSupplier get, Consumer<Boolean> set) {
+    }
+
+    private record TeamNumber(int slot, Material icon, String name, String description, String unit,
+                              String zeroText, double step, DoubleSupplier get, DoubleConsumer set) {
+    }
+
+    private List<TeamToggle> teamToggles() {
+        ConfigManager c = configManager;
+        return List.of(
+                new TeamToggle(10, Material.WHITE_BANNER, "Teams", "The whole /team system",
+                        c::isTeamsEnabled, c::setTeamsEnabled),
+                new TeamToggle(14, Material.PAINTING, "Team Name in Tab List", "Shows [Team] in its colour before names",
+                        c::isTeamTabListEnabled, c::setTeamTabListEnabled),
+                new TeamToggle(11, Material.NAME_TAG, "Team Tag on Nametags", "Shows [Team] above players' heads",
+                        c::isTeamNametagsEnabled, c::setTeamNametagsEnabled),
+                new TeamToggle(15, Material.IRON_SWORD, "Allow Friendly Fire", "Lets each team turn friendly fire on",
+                        c::isTeamFriendlyFireAllowed, c::setTeamFriendlyFireAllowed),
+                new TeamToggle(16, Material.WOODEN_SWORD, "New Teams: Friendly Fire", "What a new team starts with",
+                        c::isTeamDefaultFriendlyFire, c::setTeamDefaultFriendlyFire),
+                new TeamToggle(28, Material.RED_BED, "Team Homes", "/team home and /team sethome",
+                        c::isTeamHomesEnabled, c::setTeamHomesEnabled),
+                new TeamToggle(29, Material.ENDER_PEARL, "Team Warps", "/team warp and /team setwarp",
+                        c::isTeamWarpsEnabled, c::setTeamWarpsEnabled),
+                new TeamToggle(30, Material.ENDER_CHEST, "Team Chest", "A shared chest for each team",
+                        c::isTeamChestEnabled, c::setTeamChestEnabled),
+                new TeamToggle(31, Material.GOLD_INGOT, "Team Bank", "Shared money; needs the economy enabled",
+                        c::isTeamBankEnabled, c::setTeamBankEnabled),
+                new TeamToggle(32, Material.LIME_BANNER, "Allies", "Allied teams can't hurt each other",
+                        c::isTeamAlliesEnabled, c::setTeamAlliesEnabled),
+                new TeamToggle(33, Material.RED_BANNER, "Enemies", "Teams can declare enemies (label only)",
+                        c::isTeamEnemiesEnabled, c::setTeamEnemiesEnabled),
+                new TeamToggle(34, Material.OAK_SIGN, "Team & Ally Chat", "/tc and /ac",
+                        c::isTeamChatEnabled, c::setTeamChatEnabled),
+                new TeamToggle(41, Material.SHIELD, "Block Teleports in Combat", "For team homes and warps",
+                        c::isTeamTeleportCombatBlocked, c::setTeamTeleportCombatBlocked),
+                new TeamToggle(42, Material.NAME_TAG, "Team Tag in Chat", "Shows [Team] before players' names",
+                        c::isTeamChatPrefixEnabled, c::setTeamChatPrefixEnabled),
+                new TeamToggle(43, Material.BELL, "Join & Leave Messages", "Tells the team who joined or left",
+                        c::isTeamAnnounceMembership, c::setTeamAnnounceMembership));
+    }
+
+    private List<TeamNumber> teamNumbers() {
+        ConfigManager c = configManager;
+        return List.of(
+                new TeamNumber(12, Material.PLAYER_HEAD, "Max Team Size",
+                        "Teams already above it keep their members", " players", null, 1,
+                        c::getTeamMaxSize, v -> c.setTeamMaxSize((int) v)),
+                new TeamNumber(19, Material.LIME_DYE, "Max Allies", "Per team", "", null, 1,
+                        c::getTeamMaxAllies, v -> c.setTeamMaxAllies((int) v)),
+                new TeamNumber(20, Material.RED_DYE, "Max Enemies", "Per team", "", null, 1,
+                        c::getTeamMaxEnemies, v -> c.setTeamMaxEnemies((int) v)),
+                new TeamNumber(21, Material.ENDER_EYE, "Max Warps", "Per team", "", null, 1,
+                        c::getTeamMaxWarps, v -> c.setTeamMaxWarps((int) v)),
+                new TeamNumber(22, Material.CHEST, "Team Chest Rows", "Rows holding items are never cut off",
+                        " rows", null, 1, c::getTeamChestRows, v -> c.setTeamChestRows((int) v)),
+                new TeamNumber(23, Material.SUNFLOWER, "Cost to Create a Team", "Needs the economy enabled",
+                        "", "free", 10, c::getTeamCreateCost, c::setTeamCreateCost),
+                new TeamNumber(24, Material.GOLD_BLOCK, "Team Bank Limit", "The most a team can store",
+                        "", "unlimited", 1000, c::getTeamBankLimit, c::setTeamBankLimit),
+                new TeamNumber(25, Material.PAPER, "Invite Expiry", "How long an invite can be accepted",
+                        " seconds", null, 10, c::getTeamInviteExpirySeconds, v -> c.setTeamInviteExpirySeconds((int) v)),
+                new TeamNumber(37, Material.FEATHER, "Teleport Delay", "Standing still before a home or warp",
+                        " seconds", "instant", 1, c::getTeamTeleportDelay, v -> c.setTeamTeleportDelay((int) v)),
+                new TeamNumber(38, Material.CLOCK, "Teleport Cooldown", "Between team teleports",
+                        " seconds", "none", 10, c::getTeamTeleportCooldown, v -> c.setTeamTeleportCooldown((int) v)),
+                new TeamNumber(39, Material.WRITABLE_BOOK, "Max Name Length", "For team names", " letters", null, 1,
+                        c::getTeamNameMaxLength, v -> c.setTeamNameMaxLength((int) v)),
+                new TeamNumber(40, Material.WRITTEN_BOOK, "Max Prefix Length", "For the chat tag", " letters", null, 1,
+                        c::getTeamPrefixMaxLength, v -> c.setTeamPrefixMaxLength((int) v)),
+                new TeamNumber(49, Material.BOOK, "Min Name Length", "For team names", " letters", null, 1,
+                        c::getTeamNameMinLength, v -> c.setTeamNameMinLength((int) v)));
+    }
+
+    /** Set after construction: the team service needs the economy, which is built later. */
+    public void setTeamService(TeamService teamService) {
+        this.teamService = teamService;
+    }
+
+    public void openTeamsGui(Player player) {
+        Inventory gui = Bukkit.createInventory(null, TEAMS_GUI_SIZE,
+                Component.text(TEAMS_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
+        drawOuterBorder(gui, TEAMS_GUI_SIZE);
+        gui.setItem(SLOT_BACK, createItem(Material.ARROW, "Back to Main Menu",
+                List.of(Component.text("Click to return", NamedTextColor.YELLOW))));
+
+        for (TeamToggle t : teamToggles()) {
+            gui.setItem(t.slot(), createItem(t.icon(), t.name(), List.of(
+                    statusLine("Status: ", t.get().getAsBoolean(), "ENABLED", "DISABLED"),
+                    Component.text(t.description(), NamedTextColor.GRAY),
+                    clickToToggle())));
+        }
+        for (TeamNumber n : teamNumbers()) {
+            String step = formatTeamNumber(n.step());
+            gui.setItem(n.slot(), createItem(n.icon(), n.name(), List.of(
+                    Component.text("Current: ", NamedTextColor.GRAY)
+                            .append(Component.text(teamNumberText(n), NamedTextColor.GOLD)),
+                    Component.text(n.description(), NamedTextColor.GRAY),
+                    Component.text("Left: +" + step + "  Right: -" + step + "  (Shift: x5)", NamedTextColor.YELLOW),
+                    Component.text("Drop key (Q): type an exact value", NamedTextColor.YELLOW))));
+        }
+        gui.setItem(SLOT_TEAMS_MANAGE, createItem(Material.BOOKSHELF, "Manage Teams", List.of(
+                Component.text(teamService.sorted().size() + " teams", NamedTextColor.GRAY),
+                Component.text("Give one team its own size limit, or", NamedTextColor.GRAY),
+                Component.text("disband it", NamedTextColor.GRAY),
+                Component.text("Click to open", NamedTextColor.YELLOW))));
+
+        showGui(player, GuiType.TEAMS, gui);
+    }
+
+    private String teamNumberText(TeamNumber n) {
+        double value = n.get().getAsDouble();
+        return value == 0 && n.zeroText() != null ? n.zeroText() : formatTeamNumber(value) + n.unit();
+    }
+
+    private String formatTeamNumber(double value) {
+        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
+    private void handleTeamsGuiClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        int slot = event.getSlot();
+        if (slot == SLOT_BACK) {
+            openMainGui(player);
+            return;
+        }
+        if (slot == SLOT_TEAMS_MANAGE) {
+            openTeamListGui(player, 0);
+            return;
+        }
+        for (TeamToggle t : teamToggles()) {
+            if (t.slot() != slot) continue;
+            boolean on = !t.get().getAsBoolean();
+            t.set().accept(on);
+            configManager.save();
+            playToggleSound(player, on);
+            sendEnabledMessage(player, t.name(), on);
+            openTeamsGui(player);
+            return;
+        }
+        for (TeamNumber n : teamNumbers()) {
+            if (n.slot() != slot) continue;
+            if (event.getClick() == ClickType.DROP) {
+                teamNumberEditing.put(player.getUniqueId(), slot);
+                promptChatInput(player, ChatInput.TEAM_NUMBER, "Type a value for " + n.name() + ":");
+                return;
+            }
+            if (!event.isLeftClick() && !event.isRightClick()) return;
+            double change = n.step() * (event.isShiftClick() ? 5 : 1) * (event.isLeftClick() ? 1 : -1);
+            n.set().accept(n.get().getAsDouble() + change); // the config setter clamps it
+            configManager.save();
+            playClickSound(player);
+            openTeamsGui(player);
+            return;
+        }
+    }
+
+    private void openTeamListGui(Player player, int page) {
+        List<Team> teams = teamService.sorted();
+        int perPage = 28; // the interior of a six-row menu
+        int last = Math.max(0, (teams.size() - 1) / perPage);
+        int shown = Math.clamp(page, 0, last);
+        teamListPage.put(player.getUniqueId(), shown);
+
+        Inventory gui = Bukkit.createInventory(null, TEAMS_GUI_SIZE,
+                Component.text(TEAM_LIST_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
+        drawOuterBorder(gui, TEAMS_GUI_SIZE);
+        gui.setItem(SLOT_BACK, createItem(Material.ARROW, "Back to Team Settings",
+                List.of(Component.text("Click to return", NamedTextColor.YELLOW))));
+        if (shown > 0) gui.setItem(SLOT_TEAM_LIST_PREV, createItem(Material.ARROW, "Previous Page"));
+        if (shown < last) gui.setItem(SLOT_TEAM_LIST_NEXT, createItem(Material.ARROW, "Next Page"));
+
+        Map<Integer, Integer> entries = new HashMap<>();
+        int slot = 10;
+        for (Team team : teams.subList(shown * perPage, Math.min(teams.size(), (shown + 1) * perPage))) {
+            while (isBorderSlotFor(slot, TEAMS_GUI_SIZE)) slot++;
+            entries.put(slot, team.id());
+            gui.setItem(slot++, createItem(Material.WHITE_BANNER, team.name(), List.of(
+                    Component.text("Owner: " + team.ownerName(), NamedTextColor.GRAY),
+                    teamSizeLine(team),
+                    Component.text("Click to manage", NamedTextColor.YELLOW))));
+        }
+        teamListEntries.put(player.getUniqueId(), entries);
+        showGui(player, GuiType.TEAM_LIST, gui);
+    }
+
+    private Component teamSizeLine(Team team) {
+        return Component.text("Members: " + team.size() + "/" + teamService.maxSize(team)
+                + (team.sizeOverride() > 0 ? " (own limit)" : " (server limit)"), NamedTextColor.GRAY);
+    }
+
+    private void handleTeamListClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        int page = teamListPage.getOrDefault(player.getUniqueId(), 0);
+        switch (event.getSlot()) {
+            case SLOT_BACK -> openTeamsGui(player);
+            case SLOT_TEAM_LIST_PREV -> { if (page > 0) openTeamListGui(player, page - 1); }
+            case SLOT_TEAM_LIST_NEXT -> openTeamListGui(player, page + 1);
+            default -> {
+                Integer id = teamListEntries.getOrDefault(player.getUniqueId(), Map.of()).get(event.getSlot());
+                if (id != null) openTeamEditGui(player, id);
+            }
+        }
+    }
+
+    private void openTeamEditGui(Player player, int teamId) {
+        Team team = teamService.byId(teamId);
+        if (team == null) { // disbanded while the list was open
+            openTeamListGui(player, teamListPage.getOrDefault(player.getUniqueId(), 0));
+            return;
+        }
+        teamEditing.put(player.getUniqueId(), teamId);
+        Inventory gui = Bukkit.createInventory(null, TEAM_EDIT_GUI_SIZE,
+                Component.text(TEAM_EDIT_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
+        drawOuterBorder(gui, TEAM_EDIT_GUI_SIZE);
+        gui.setItem(SLOT_BACK, createItem(Material.ARROW, "Back to Manage Teams",
+                List.of(Component.text("Click to return", NamedTextColor.YELLOW))));
+
+        gui.setItem(SLOT_TEAM_EDIT_SIZE, createItem(Material.PLAYER_HEAD, "Size Limit: " + team.name(), List.of(
+                teamSizeLine(team),
+                Component.text("Left: +1  Right: -1  (Shift: x5)", NamedTextColor.YELLOW))));
+        gui.setItem(SLOT_TEAM_EDIT_RESET, createItem(Material.CLOCK, "Use the Server Limit", List.of(
+                Component.text("Currently " + configManager.getTeamMaxSize(), NamedTextColor.GRAY),
+                Component.text("Click to reset", NamedTextColor.YELLOW))));
+        gui.setItem(SLOT_TEAM_EDIT_DISBAND, createItem(Material.TNT, "Disband " + team.name(), List.of(
+                Component.text("You receive the team chest's items; the", NamedTextColor.GRAY),
+                Component.text("bank goes to the team's owner", NamedTextColor.GRAY),
+                Component.text("Shift + right-click to disband", NamedTextColor.RED))));
+        showGui(player, GuiType.TEAM_EDIT, gui);
+    }
+
+    private void handleTeamEditClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        int page = teamListPage.getOrDefault(player.getUniqueId(), 0);
+        Integer id = teamEditing.get(player.getUniqueId());
+        Team team = id == null ? null : teamService.byId(id);
+        if (team == null || event.getSlot() == SLOT_BACK) {
+            openTeamListGui(player, page);
+            return;
+        }
+        switch (event.getSlot()) {
+            case SLOT_TEAM_EDIT_SIZE -> {
+                if (!event.isLeftClick() && !event.isRightClick()) return;
+                int change = (event.isShiftClick() ? 5 : 1) * (event.isLeftClick() ? 1 : -1);
+                teamService.setSizeOverride(team, Math.max(1, teamService.maxSize(team) + change));
+                playClickSound(player);
+                openTeamEditGui(player, id);
+            }
+            case SLOT_TEAM_EDIT_RESET -> {
+                teamService.setSizeOverride(team, 0);
+                playClickSound(player);
+                openTeamEditGui(player, id);
+            }
+            case SLOT_TEAM_EDIT_DISBAND -> {
+                if (event.getClick() != ClickType.SHIFT_RIGHT) return;
+                teamService.disband(team, player, player);
+                openTeamListGui(player, page);
+            }
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════
     //  Cooldowns sub-menu
     // ═══════════════════════════════════════════════════════
 
@@ -628,12 +947,12 @@ public class GuiManager implements Listener {
         gui.setItem(SLOT_BACK, createItem(Material.ARROW, "Back to Main Menu",
                 List.of(Component.text("Click to return", NamedTextColor.YELLOW))));
 
-        // Combat items — each opens its own management sub-menu
+        // Combat items - each opens its own management sub-menu
         for (TrackedItem item : TrackedItem.values()) {
             gui.setItem(item.slot, createMainItemIcon(item));
         }
 
-        // Shield & gapple — each opens its own management sub-menu (like the combat items above)
+        // Shield & gapple - each opens its own management sub-menu (like the combat items above)
         for (SimpleCooldown cd : SimpleCooldown.values()) {
             gui.setItem(cd.slot, createSimpleCooldownIcon(cd));
         }
@@ -1206,6 +1525,27 @@ public class GuiManager implements Listener {
                         clickToToggle()
                 )));
 
+        gui.setItem(SLOT_RECIPES_HARNESS, createItem(
+                Material.BLACK_HARNESS,
+                "Netherite Ghast Harness",
+                List.of(
+                        statusLine("Status: ", configManager.isGhastHarnessEnabled(), "ENABLED", "DISABLED"),
+                        Component.text("A harness with 4 netherite ingots around it", NamedTextColor.GRAY),
+                        Component.text("Turning it off only stops crafting", NamedTextColor.DARK_GRAY),
+                        clickToToggle()
+                )));
+
+        gui.setItem(SLOT_RECIPES_PICKAXE, createItem(
+                Material.DIAMOND_PICKAXE,
+                "Amethyst Pickaxe",
+                List.of(
+                        statusLine("Status: ", configManager.isAmethystPickaxeEnabled(), "ENABLED", "DISABLED"),
+                        Component.text("2 amethyst blocks, 1 diamond block,", NamedTextColor.GRAY),
+                        Component.text("2 blaze rods, in a pickaxe shape", NamedTextColor.GRAY),
+                        Component.text("Turning it off only stops crafting", NamedTextColor.DARK_GRAY),
+                        clickToToggle()
+                )));
+
         gui.setItem(SLOT_RECIPES_CUSTOM, createItem(
                 Material.CRAFTING_TABLE,
                 "Custom Recipes",
@@ -1230,6 +1570,14 @@ public class GuiManager implements Listener {
             case SLOT_RECIPES_WEBS -> {
                 configManager.setEasyWebsEnabled(!configManager.isEasyWebsEnabled());
                 applyRecipeToggle(player, "Easy Webs", configManager.isEasyWebsEnabled());
+            }
+            case SLOT_RECIPES_HARNESS -> {
+                configManager.setGhastHarnessEnabled(!configManager.isGhastHarnessEnabled());
+                applyRecipeToggle(player, "Netherite Ghast Harness", configManager.isGhastHarnessEnabled());
+            }
+            case SLOT_RECIPES_PICKAXE -> {
+                configManager.setAmethystPickaxeEnabled(!configManager.isAmethystPickaxeEnabled());
+                applyRecipeToggle(player, "Amethyst Pickaxe", configManager.isAmethystPickaxeEnabled());
             }
             case SLOT_RECIPES_CUSTOM -> openCustomRecipesGui(player);
             case SLOT_RECIPES_BREEZE -> {
@@ -1279,7 +1627,7 @@ public class GuiManager implements Listener {
         showGui(player, GuiType.CUSTOM_RECIPES, gui);
     }
 
-    /** {@code count + 1} interior slots — one per recipe plus a trailing Add button. */
+    /** {@code count + 1} interior slots - one per recipe plus a trailing Add button. */
     private int[] customRecipeSlots(int count) {
         int[] slots = new int[count + 1];
         int slot = 10;
@@ -1358,7 +1706,7 @@ public class GuiManager implements Listener {
 
     /**
      * The recipe editor: a freely editable 3x3 grid plus a result slot. Everything the author places
-     * is handed back when the menu closes — only the <em>materials</em> are recorded, so laying out a
+     * is handed back when the menu closes - only the <em>materials</em> are recorded, so laying out a
      * recipe never costs items.
      */
     public void openCustomRecipeEditGui(Player player, String id) {
@@ -1422,7 +1770,7 @@ public class GuiManager implements Listener {
             return;
         }
 
-        // The author's own inventory stays fully usable — including shift-click, which can only ever
+        // The author's own inventory stays fully usable - including shift-click, which can only ever
         // land in the grid/result slots because every other menu slot is already filled.
     }
 
@@ -1454,7 +1802,7 @@ public class GuiManager implements Listener {
         }
 
         // Handing items back (and re-registering recipes) inside an inventory event desyncs the
-        // client, which looks like a frozen inventory — so do it on the next tick and resync.
+        // client, which looks like a frozen inventory - so do it on the next tick and resync.
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             for (ItemStack stack : toReturn) giveOrDrop(player, stack);
@@ -1463,7 +1811,7 @@ public class GuiManager implements Listener {
 
         if (resultCopy == null || !anyIngredient) {
             player.sendMessage(Component.text(
-                    "Recipe not saved — it needs at least one ingredient and a result.", NamedTextColor.RED));
+                    "Recipe not saved: it needs at least one ingredient and a result.", NamedTextColor.RED));
             return;
         }
 
@@ -1471,7 +1819,7 @@ public class GuiManager implements Listener {
         playClickSound(player);
         player.sendMessage(Component.text("Saved custom recipe ", NamedTextColor.GRAY)
                 .append(Component.text(savedId, NamedTextColor.GOLD))
-                .append(Component.text(" — makes ", NamedTextColor.GRAY))
+                .append(Component.text(", which makes ", NamedTextColor.GRAY))
                 .append(Component.text(resultCopy.getAmount() + "x " + formatMaterialName(resultCopy.getType()),
                         NamedTextColor.GOLD)));
     }
@@ -1480,7 +1828,7 @@ public class GuiManager implements Listener {
         Inventory gui = Bukkit.createInventory(null, MISC_GUI_SIZE,
                 Component.text(MISC_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
 
-        // Only the outer border layer — interior left empty
+        // Only the outer border layer - interior left empty
         drawOuterBorder(gui, MISC_GUI_SIZE);
 
         // Back button (top-left corner)
@@ -1566,7 +1914,7 @@ public class GuiManager implements Listener {
                         statusLine("Status: ", configManager.isSplashStrengthBuffEnabled(), "ENABLED", "DISABLED"),
                         Component.text("Duration: ", NamedTextColor.GRAY)
                                 .append(Component.text(formatGrace(configManager.getSplashStrengthDurationSeconds()), NamedTextColor.GOLD)),
-                        Component.text("Vanilla splash Strength II is ~1:07", NamedTextColor.DARK_GRAY),
+                        Component.text("Vanilla splash Strength II is 1:30", NamedTextColor.DARK_GRAY),
                         Component.text("Still scales with splash intensity", NamedTextColor.DARK_GRAY),
                         Component.text("Left-click: ", NamedTextColor.YELLOW)
                                 .append(Component.text("toggle on/off", NamedTextColor.WHITE)),
@@ -1599,7 +1947,7 @@ public class GuiManager implements Listener {
                         statusLine("Status: ", configManager.isCobwebDecayEnabled(), "ENABLED", "DISABLED"),
                         Component.text("Decays after: ", NamedTextColor.GRAY)
                                 .append(Component.text(formatGrace(configManager.getCobwebDecaySeconds()), NamedTextColor.GOLD)),
-                        Component.text("Only webs players place — natural", NamedTextColor.DARK_GRAY),
+                        Component.text("Only webs players place. Natural", NamedTextColor.DARK_GRAY),
                         Component.text("mineshaft webs are never removed", NamedTextColor.DARK_GRAY),
                         Component.text("Left-click: ", NamedTextColor.YELLOW)
                                 .append(Component.text("toggle on/off", NamedTextColor.WHITE)),
@@ -1827,7 +2175,7 @@ public class GuiManager implements Listener {
         Inventory gui = Bukkit.createInventory(null, MACE_GUI_SIZE,
                 Component.text(MACE_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
 
-        // Only the outer border layer — interior left empty
+        // Only the outer border layer - interior left empty
         drawOuterBorder(gui, MACE_GUI_SIZE);
 
         // Back button (top-left corner)
@@ -2032,7 +2380,7 @@ public class GuiManager implements Listener {
         Inventory gui = Bukkit.createInventory(null, POTION_GUI_SIZE,
                 Component.text(POTION_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
 
-        // Only the outer border layer — interior left empty
+        // Only the outer border layer - interior left empty
         drawOuterBorder(gui, POTION_GUI_SIZE);
 
         List<PotionType> families = displayablePotionFamilies();
@@ -2469,14 +2817,14 @@ public class GuiManager implements Listener {
                 Component.text(TNT_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
         drawOuterBorder(gui, TNT_GUI_SIZE);
 
-        // Option 1 — Cart Damage toggle
+        // Option 1 - Cart Damage toggle
         gui.setItem(SLOT_TNT_DAMAGE, createItem(Material.TNT, "Cart Damage",
                 List.of(
                         statusLine("Status: ", configManager.isTntCartDamageEnabled(), "ENABLED", "DISABLED"),
                         clickToToggle()
                 )));
 
-        // Option 2 — Max Damage cap
+        // Option 2 - Max Damage cap
         gui.setItem(SLOT_TNT_MAXDAMAGE, createItem(Material.IRON_SWORD, "Max Damage",
                 List.of(
                         Component.text("Current: ", NamedTextColor.GRAY)
@@ -2592,8 +2940,8 @@ public class GuiManager implements Listener {
 
     /**
      * Management sub-menu for a single-value cooldown (shield / gapple). Mirrors the {@link
-     * #openSubGui} layout — back button, a centered info icon and the same ±10/±5/±1 adjustment
-     * buttons — but without the normal/combat split or toggles those items don't have.
+     * #openSubGui} layout - back button, a centered info icon and the same ±10/±5/±1 adjustment
+     * buttons - but without the normal/combat split or toggles those items don't have.
      */
     public void openSimpleCooldownGui(Player player, SimpleCooldown cd) {
         Inventory gui = Bukkit.createInventory(null, SUB_GUI_SIZE,
@@ -2662,7 +3010,7 @@ public class GuiManager implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
         // These are OP-only admin menus. Dispatch must be gated on the plugin having
-        // actually opened a GUI for this player — never on the window title alone.
+        // actually opened a GUI for this player - never on the window title alone.
         // Otherwise any player could rename a chest to "SMP Utils" so its title matches
         // MAIN_GUI_TITLE below, and the button handlers would hand them the full menu
         // (and every submenu) without OP. Every legitimate open path records an entry in
@@ -2684,6 +3032,12 @@ public class GuiManager implements Listener {
             handleMiscGuiClick(event, player);
         } else if (title.equals(BYPASS_GUI_TITLE)) {
             handleBypassGuiClick(event, player);
+        } else if (title.equals(TEAMS_GUI_TITLE)) {
+            handleTeamsGuiClick(event, player);
+        } else if (title.equals(TEAM_LIST_GUI_TITLE)) {
+            handleTeamListClick(event, player);
+        } else if (title.equals(TEAM_EDIT_GUI_TITLE)) {
+            handleTeamEditClick(event, player);
         } else if (title.equals(START_GUI_TITLE)) {
             handleStartGuiClick(event, player);
         } else if (title.equals(AFK_GUI_TITLE)) {
@@ -2704,6 +3058,8 @@ public class GuiManager implements Listener {
             return;
         } else if (title.equals(ALTARS_GUI_TITLE)) {
             handleAltarsGuiClick(event, player);
+        } else if (title.equals(ALTAR_EDIT_GUI_TITLE)) {
+            handleAltarEditClick(event, player);
         } else if (title.equals(POTION_GUI_TITLE)) {
             handlePotionGuiClick(event, player);
         } else if (title.equals(MACE_GUI_TITLE)) {
@@ -2745,7 +3101,7 @@ public class GuiManager implements Listener {
             UUID uuid = player.getUniqueId();
             // Don't clear state if we're transitioning between GUIs
             if (transitioning.contains(uuid)) return;
-            // Closing the Add Item Limit menu (e.g. via Esc) — hand back whatever the player
+            // Closing the Add Item Limit menu (e.g. via Esc) - hand back whatever the player
             // left in the input slot so the item isn't lost.
             GuiType open = openGuis.get(uuid);
             if (open == GuiType.ITEM_LIMIT_ADD || open == GuiType.RITUAL_ADD || open == GuiType.STORAGE_BAN_ADD) {
@@ -2768,6 +3124,9 @@ public class GuiManager implements Listener {
             altarListEntries.remove(uuid);
             itemLimitEntries.remove(uuid);
             bypassEntries.remove(uuid);
+            teamListPage.remove(uuid);
+            teamListEntries.remove(uuid);
+            teamEditing.remove(uuid);
             itemLimitEditing.remove(uuid);
             ritualEntries.remove(uuid);
             ritualEditing.remove(uuid);
@@ -2785,6 +3144,7 @@ public class GuiManager implements Listener {
             case SLOT_MAIN_PVP -> openPvpGui(player);
             case SLOT_MAIN_MISC -> openMiscGui(player);
             case SLOT_MAIN_BYPASS -> openBypassGui(player);
+            case SLOT_MAIN_TEAMS -> openTeamsGui(player);
         }
     }
 
@@ -2961,7 +3321,7 @@ public class GuiManager implements Listener {
                 if (event.getClick().isRightClick()) {
                     // Right-click edits the replacement format via chat input.
                     promptChatInput(player, ChatInput.INVIS_FORMAT,
-                            "Type the obfuscation format — %name% = real name, & colour codes. Current: "
+                            "Type the obfuscation format (%name% = real name, & colour codes). Current: "
                                     + configManager.getObfuscateInvisibleNamesFormat());
                 } else {
                     configManager.setObfuscateInvisibleNames(!configManager.isObfuscateInvisibleNames());
@@ -2999,7 +3359,7 @@ public class GuiManager implements Listener {
                 playToggleSound(player, configManager.isStringDupersEnabled());
                 player.sendMessage(Component.text("String dupers is now ", NamedTextColor.GRAY)
                         .append(enabledText(configManager.isStringDupersEnabled(), "ENABLED", "DISABLED"))
-                        .append(Component.text(" — restart the server to apply.", NamedTextColor.RED)));
+                        .append(Component.text(". Restart the server to apply.", NamedTextColor.RED)));
                 openMiscGui(player);
             }
             case SLOT_MISC_VILLAGER_PICKUP -> {
@@ -3017,7 +3377,7 @@ public class GuiManager implements Listener {
                 player.sendMessage(Component.text("Auction House is now ", NamedTextColor.GRAY)
                         .append(enabledText(configManager.isAuctionHouseEnabled(), "ENABLED", "DISABLED")));
                 if (configManager.isAuctionHouseEnabled() && !configManager.isEconomyEnabled()) {
-                    player.sendMessage(Component.text("Note: the economy is disabled — enable it for the auction house to work.", NamedTextColor.RED));
+                    player.sendMessage(Component.text("Note: the economy is disabled. Enable it for the auction house to work.", NamedTextColor.RED));
                 }
                 openMiscGui(player);
             }
@@ -3041,7 +3401,7 @@ public class GuiManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Altars list (Misc → Altars) — click an altar to edit its recipe
+    //  Altars list (Misc → Altars) - click an altar to manage it
     // ═══════════════════════════════════════════════════════
 
     public void openAltarsGui(Player player) {
@@ -3089,7 +3449,7 @@ public class GuiManager implements Listener {
         if (altarManager.isRitualActive(key)) {
             lore.add(Component.text("Ritual in progress", NamedTextColor.RED));
         } else {
-            lore.add(Component.text("Click to edit recipe", NamedTextColor.YELLOW));
+            lore.add(Component.text("Click to manage", NamedTextColor.YELLOW));
         }
         String name = result != null ? "Altar: " + AltarManager.itemNameForChat(result) : "Altar";
         return createItem(icon, name, lore);
@@ -3122,11 +3482,98 @@ public class GuiManager implements Listener {
                 if (altarManager.isRitualActive(key)) {
                     player.sendMessage(Component.text("You cannot edit this altar while a ritual is active.", NamedTextColor.RED));
                 } else {
-                    recipeGui.openRecipeEditor(player, key);
+                    openAltarEditGui(player, key);
                 }
                 return;
             }
             s++;
+        }
+    }
+
+    private void openAltarEditGui(Player player, AltarManager.AltarKey key) {
+        ItemStack result = altarManager.getResultItem(key);
+        if (result == null) { // forged or removed while a menu was open
+            openAltarsGui(player);
+            return;
+        }
+        altarEditing.put(player.getUniqueId(), key);
+        Inventory gui = Bukkit.createInventory(null, ALTAR_EDIT_GUI_SIZE,
+                Component.text(ALTAR_EDIT_GUI_TITLE, NamedTextColor.DARK_PURPLE, TextDecoration.BOLD));
+        drawOuterBorder(gui, ALTAR_EDIT_GUI_SIZE);
+        gui.setItem(SLOT_BACK, createItem(Material.ARROW, "Back to Altars",
+                List.of(Component.text("Click to return", NamedTextColor.YELLOW))));
+
+        gui.setItem(SLOT_ALTAR_RECIPE, createItem(Material.WRITABLE_BOOK, "Recipe", List.of(
+                Component.text("Forges: ", NamedTextColor.GRAY)
+                        .append(Component.text(AltarManager.itemNameForChat(result), NamedTextColor.GOLD)),
+                Component.text("Click to edit the ingredients", NamedTextColor.YELLOW))));
+        gui.setItem(SLOT_ALTAR_TIME, createItem(Material.CLOCK, "Ritual Time", List.of(
+                Component.text("Current: ", NamedTextColor.GRAY)
+                        .append(Component.text(AltarManager.formatTime(altarManager.getSeconds(key)), NamedTextColor.GOLD)),
+                Component.text("Left: +1 minute  Right: -1 minute  (Shift: x5)", NamedTextColor.YELLOW),
+                Component.text("Drop key (Q): type the seconds", NamedTextColor.YELLOW))));
+        gui.setItem(SLOT_ALTAR_REUSABLE, createItem(Material.ANVIL, "Reusable", List.of(
+                statusLine("Status: ", altarManager.isReusable(key), "ENABLED", "DISABLED"),
+                Component.text("Off: the altar is gone after one ritual", NamedTextColor.GRAY),
+                clickToToggle())));
+        int stay = altarManager.getStayRadius(key);
+        gui.setItem(SLOT_ALTAR_STAY, createItem(Material.LEAD, "Stay Nearby", List.of(
+                Component.text("Current: ", NamedTextColor.GRAY)
+                        .append(Component.text(stay == 0 ? "Off" : "within " + stay + " blocks", NamedTextColor.GOLD)),
+                Component.text("The player who starts the ritual must stay", NamedTextColor.GRAY),
+                Component.text("close; leaving for over " + AltarManager.STAY_GRACE + "s cancels it", NamedTextColor.GRAY),
+                Component.text("Left: +1  Right: -1  (Shift: x5)  0 = Off", NamedTextColor.YELLOW))));
+        gui.setItem(SLOT_ALTAR_REMOVE, createItem(Material.TNT, "Remove Altar", List.of(
+                Component.text("Shift + right-click to remove", NamedTextColor.RED))));
+        showGui(player, GuiType.ALTAR_EDIT, gui);
+    }
+
+    private void handleAltarEditClick(InventoryClickEvent event, Player player) {
+        event.setCancelled(true);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        AltarManager.AltarKey key = altarEditing.get(player.getUniqueId());
+        Location loc = key == null ? null : altarManager.getLocation(key);
+        if (loc == null || event.getSlot() == SLOT_BACK) {
+            openAltarsGui(player);
+            return;
+        }
+        if (altarManager.isRitualActive(key)) {
+            player.sendMessage(Component.text("You cannot edit this altar while a ritual is active.", NamedTextColor.RED));
+            return;
+        }
+        switch (event.getSlot()) {
+            case SLOT_ALTAR_RECIPE -> recipeGui.openRecipeEditor(player, key);
+            case SLOT_ALTAR_TIME -> {
+                if (event.getClick() == ClickType.DROP) {
+                    promptChatInput(player, ChatInput.ALTAR_SECONDS, "Type how many seconds the ritual takes:");
+                    return;
+                }
+                if (!event.isLeftClick() && !event.isRightClick()) return;
+                int change = (event.isShiftClick() ? 300 : 60) * (event.isLeftClick() ? 1 : -1);
+                altarManager.setSeconds(key, altarManager.getSeconds(key) + change);
+                playClickSound(player);
+                openAltarEditGui(player, key);
+            }
+            case SLOT_ALTAR_REUSABLE -> {
+                boolean on = !altarManager.isReusable(key);
+                altarManager.setReusable(key, on);
+                playToggleSound(player, on);
+                sendEnabledMessage(player, "Reusable altar", on);
+                openAltarEditGui(player, key);
+            }
+            case SLOT_ALTAR_STAY -> {
+                if (!event.isLeftClick() && !event.isRightClick()) return;
+                int change = (event.isShiftClick() ? 5 : 1) * (event.isLeftClick() ? 1 : -1);
+                altarManager.setStayRadius(key, altarManager.getStayRadius(key) + change);
+                playClickSound(player);
+                openAltarEditGui(player, key);
+            }
+            case SLOT_ALTAR_REMOVE -> {
+                if (event.getClick() != ClickType.SHIFT_RIGHT) return;
+                altarManager.clearAltar(loc);
+                player.sendMessage(Component.text("Altar removed.", NamedTextColor.GREEN));
+                openAltarsGui(player);
+            }
         }
     }
 
@@ -3712,7 +4159,7 @@ public class GuiManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Item Rituals (list / add / edit) — gate crafting behind a ritual
+    //  Item Rituals (list / add / edit) - gate crafting behind a ritual
     // ═══════════════════════════════════════════════════════
 
     /** Interior slots for a list-style GUI: {@code count} item slots plus a trailing Add slot. */
@@ -3976,7 +4423,7 @@ public class GuiManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Storage Bans (list / add) — items that can't go in storage blocks
+    //  Storage Bans (list / add) - items that can't go in storage blocks
     // ═══════════════════════════════════════════════════════
 
     public void openStorageBansGui(Player player) {
@@ -4180,6 +4627,11 @@ public class GuiManager implements Listener {
             case VILLAGER_DISCOUNT -> openMiscGui(player);
             case SPLASH_STRENGTH -> openMiscGui(player);
             case BYPASS_ADD -> openBypassGui(player);
+            case TEAM_NUMBER -> openTeamsGui(player);
+            case ALTAR_SECONDS -> {
+                AltarManager.AltarKey key = altarEditing.get(player.getUniqueId());
+                if (key != null) openAltarEditGui(player, key);
+            }
             default -> openStartGui(player);
         }
     }
@@ -4286,6 +4738,22 @@ public class GuiManager implements Listener {
                         .append(Component.text(configManager.getVillagerTradeDiscountPerTrade() + " off their price",
                                 NamedTextColor.GOLD))
                         .append(Component.text(" per trade.", NamedTextColor.GRAY)));
+            }
+            case ALTAR_SECONDS -> {
+                AltarManager.AltarKey key = altarEditing.get(player.getUniqueId());
+                if (key == null || altarManager.getLocation(key) == null) return;
+                altarManager.setSeconds(key, value);
+                player.sendMessage(Component.text("Ritual time set to ", NamedTextColor.GRAY)
+                        .append(Component.text(AltarManager.formatTime(altarManager.getSeconds(key)), NamedTextColor.GOLD)));
+            }
+            case TEAM_NUMBER -> {
+                Integer slot = teamNumberEditing.remove(player.getUniqueId());
+                for (TeamNumber n : teamNumbers()) {
+                    if (slot == null || n.slot() != slot) continue;
+                    n.set().accept(value);
+                    player.sendMessage(Component.text(n.name() + " set to ", NamedTextColor.GRAY)
+                            .append(Component.text(teamNumberText(n), NamedTextColor.GOLD)));
+                }
             }
             default -> { return; } // string-valued inputs are handled in applyStringChatInput
         }
@@ -4524,8 +4992,8 @@ public class GuiManager implements Listener {
     }
 
     /**
-     * Applies a delta (clamped by the config setters) to a shield/gapple cooldown — its in-combat
-     * or out-of-combat value — and persists it. Shield changes are re-applied to online players
+     * Applies a delta (clamped by the config setters) to a shield/gapple cooldown - its in-combat
+     * or out-of-combat value - and persists it. Shield changes are re-applied to online players
      * immediately, respecting each player's current combat state.
      */
     private void adjustSimpleCooldown(SimpleCooldown cd, boolean isCombat, int delta) {
@@ -4628,7 +5096,7 @@ public class GuiManager implements Listener {
 
     /**
      * Same as {@link #createItem(Material, String, List)} but adds an enchantment glint when
-     * {@code glint} is true — used to highlight the currently selected option.
+     * {@code glint} is true - used to highlight the currently selected option.
      */
     private ItemStack createItem(Material material, String name, List<Component> lore, boolean glint) {
         ItemStack stack = createItem(material, name, lore);

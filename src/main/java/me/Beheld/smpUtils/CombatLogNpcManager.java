@@ -53,7 +53,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class CombatLogNpcManager {
 
-    /** Villager health, in half-hearts — 20 = the usual 10 hearts. */
+    /** Villager health, in half-hearts - 20 = the usual 10 hearts. */
     private static final double NPC_HEALTH = 20.0;
     private static final long SWEEP_INTERVAL_TICKS = 20L;
 
@@ -183,7 +183,7 @@ public class CombatLogNpcManager {
 
     /**
      * Leaves a frozen villager standing in for a player who logged out in combat, holding their gear.
-     * The player's inventory is emptied here — the items now live on the villager, and only reach the
+     * The player's inventory is emptied here - the items now live on the villager, and only reach the
      * world if somebody kills it.
      */
     public void spawnFor(Player player) {
@@ -233,8 +233,8 @@ public class CombatLogNpcManager {
      * Removes villagers that outlived their window, voiding the punishment. The gear they were
      * holding is owed back to their owner rather than dropped, since nobody earned it.
      *
-     * <p>If the villager's chunk is not loaded we drop the mapping anyway — the punishment must not
-     * linger indefinitely — and the now-untracked entity is cleaned up by {@link #purgeOrphans()}.</p>
+     * <p>If the villager's chunk is not loaded we drop the mapping anyway - the punishment must not
+     * linger indefinitely - and the now-untracked entity is cleaned up by {@link #purgeOrphans()}.</p>
      */
     private void sweepExpired() {
         long now = System.currentTimeMillis();
@@ -277,7 +277,7 @@ public class CombatLogNpcManager {
         return record == null ? null : record.owner;
     }
 
-    /** Whether this entity carries our tag at all — used for identification, not for punishment. */
+    /** Whether this entity carries our tag at all - used for identification, not for punishment. */
     public boolean isTaggedNpc(Entity entity) {
         return entity.getPersistentDataContainer().has(ownerKey, PersistentDataType.STRING);
     }
@@ -304,7 +304,7 @@ public class CombatLogNpcManager {
     }
 
     /**
-     * Removes a player's villager and hands their gear straight back — called when they log in before
+     * Removes a player's villager and hands their gear straight back - called when they log in before
      * anyone killed it, which voids the punishment. Returns true if a villager was standing.
      */
     public boolean reclaimFor(Player player) {
@@ -335,7 +335,7 @@ public class CombatLogNpcManager {
     }
 
     /**
-     * Drops any tagged villager our records no longer explain — expired, already settled, or left
+     * Drops any tagged villager our records no longer explain - expired, already settled, or left
      * behind by a hard crash. Such a villager can never punish anyone, so leaving it would just
      * litter the world with a confusing NPC.
      */
@@ -372,7 +372,7 @@ public class CombatLogNpcManager {
     }
 
     /**
-     * Puts gear back where it was — armour into the armour slots, off-hand into the off-hand — by
+     * Puts gear back where it was - armour into the armour slots, off-hand into the off-hand - by
      * restoring each item to its original slot index.
      *
      * <p>A slot is only used if it is currently empty, so this can never overwrite something the

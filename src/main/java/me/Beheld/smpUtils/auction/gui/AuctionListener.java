@@ -18,7 +18,7 @@ import org.bukkit.inventory.InventoryHolder;
  * Bridges Bukkit inventory and chat events into the auction menus.
  *
  * <p>Auction inventories are recognised by their {@link InventoryHolder} being an {@link AuctionGui}
- * — independent of the OP-gated admin GUI, which keys off titles — so non-op players can use the
+ * - independent of the OP-gated admin GUI, which keys off titles - so non-op players can use the
  * auction house freely. All clicks/drags inside an auction inventory are cancelled to prevent item
  * insertion or duping; legitimate actions are dispatched to the menu's own click handler.</p>
  */
@@ -43,8 +43,8 @@ public class AuctionListener implements Listener {
         if (!(top.getHolder() instanceof AuctionGui gui)) {
             return;
         }
-        // Cancel every click while an auction menu is open — including shift-clicks from the player's
-        // own inventory — so nothing can be inserted into or pulled out of the menu.
+        // Cancel every click while an auction menu is open - including shift-clicks from the player's
+        // own inventory - so nothing can be inserted into or pulled out of the menu.
         event.setCancelled(true);
         if (event.getClickedInventory() == top) {
             gui.handleClick(player, event);

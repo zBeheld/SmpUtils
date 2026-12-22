@@ -115,11 +115,11 @@ villager-trade-discount:
   enabled: false
   per-trade: 1   # items knocked off the price per completed trade
   max: 0         # largest total discount one villager can build up (0 = uncapped)
-# Per item: materials whose limit is only enforced while the holder is combat-tagged — they can be
+# Per item: materials whose limit is only enforced while the holder is combat-tagged - they can be
 # stockpiled out of combat but not carried into a fight. Anything not listed is capped at all times.
 # Toggled per item in the GUI (Misc -> Item Limits -> click the item -> "Applies").
 item-limits-combat-only: []
-# Buff splash Strength II potions (vanilla splash Strength II lasts only ~1:07). The duration is
+# Buff splash Strength II potions (vanilla splash Strength II lasts only 1:30). The duration is
 # scaled by splash intensity exactly as vanilla does, so edge-of-cloud hits still get less.
 splash-strength-buff-enabled: false
 splash-strength-duration-seconds: 480 # 8:00 at the centre of the splash
@@ -165,7 +165,7 @@ new-player:
   # soft-death charges are removed too. 0 = no grace period.
   grace-seconds: 0
 
-# Dimension control — when closed, portal travel into that dimension is blocked.
+# Dimension control - when closed, portal travel into that dimension is blocked.
 # Toggled in-game via the main menu (announces server-wide with sound).
 dimensions:
   end-open: true
@@ -182,17 +182,21 @@ recipes:
   golden-head: false
   # 3 diamonds on the anti-diagonal (top-right, centre, bottom-left) -> 4 breeze rods
   breeze-rods: false
+  # Harness ringed by 4 netherite ingots -> Netherite Ghast Harness (faster, tougher happy ghasts)
+  ghast-harness: true
+  # Amethyst block, diamond block, amethyst block over 2 blaze rods -> Amethyst Pickaxe (3x3 mining)
+  amethyst-pickaxe: true
 
 # Altars (created via /alter create; recipes set via the Altars menu in Misc).
 # A ritual consumes the recipe ingredients from the player and forges the result after a delay.
 altar:
-  ritual-seconds: 900          # how long a ritual takes before the item is forged
+  ritual-seconds: 900          # default ritual length; each altar can have its own in the Altars menu
   normalise-player-heads: true # treat any player head as matching any player head in recipes
   # PDC keys skipped when matching ingredients. Ingredient matching compares the whole persistent
   # data container, so an item tagged by any plugin can be required as an ingredient. Some plugins
   # write per-item values that change constantly (timestamps, owner UUIDs, unique instance ids);
   # comparing those would make a recipe unsatisfiable, so list them here to skip them.
-  # Entries are exact "namespace:key" or a "namespace:*" wildcard. Empty by default — adding
+  # Entries are exact "namespace:key" or a "namespace:*" wildcard. Empty by default - adding
   # entries speculatively silently weakens matching.
   ignored-pdc-keys: []
   #  - "someplugin:timestamp"
@@ -264,13 +268,13 @@ netherite-bans:
     ban-equipping: false
     ban-crafting: false
     ban-pickup: false
-  # Netherite scrap — pickup / full ban (default off, so scrap can be picked up normally)
+  # Netherite scrap - pickup / full ban (default off, so scrap can be picked up normally)
   scrap:
     ban-all: false
     ban-equipping: false
     ban-crafting: false
     ban-pickup: false
-  # Netherite upgrade smithing template — crafting (duplication) / pickup / full ban
+  # Netherite upgrade smithing template - crafting (duplication) / pickup / full ban
   template:
     ban-all: false
     ban-equipping: false
@@ -330,3 +334,36 @@ crown:
   # A death with no killer (fall, void, lava, fire, /kill, suicide) drops it normally instead.
   transfer-to-killer: true
   broadcast-transfer: true
+
+# Player teams (/team). Everything except banned-names is editable in /smputils -> Teams.
+teams-enabled: true
+teams:
+  friendly-fire-allowed: true
+  default-friendly-fire: false
+  homes-enabled: true
+  warps-enabled: true
+  chat-enabled: true
+  allies-enabled: true
+  enemies-enabled: true
+  chest-enabled: true
+  bank-enabled: true
+  chat-prefix-enabled: true
+  tab-list-enabled: true   # [Team] in its colour before names in the tab list
+  nametags-enabled: true   # [Team] above players' heads, and their name takes the team colour
+  block-teleport-in-combat: true
+  announce-membership: true
+  max-size: 8
+  max-allies: 4
+  max-enemies: 2
+  max-warps: 2
+  teleport-delay-seconds: 3
+  teleport-cooldown-seconds: 120
+  chest-rows: 3
+  name-min-length: 3
+  name-max-length: 16
+  prefix-max-length: 8
+  invite-expiry-seconds: 60
+  create-cost: 0.0   # 0 = free
+  bank-limit: 0.0   # 0 = unlimited
+  # Names and prefixes nobody may use (not case-sensitive)
+  banned-names: []

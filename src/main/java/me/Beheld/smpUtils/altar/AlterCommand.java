@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * /alter create — create an altar on the block you are looking at, forging the item in your hand,
+ * /alter create - create an altar on the block you are looking at, forging the item in your hand,
  * then open its recipe editor. Also supports clear / clearall for management.
  */
 public final class AlterCommand implements CommandExecutor, TabCompleter {

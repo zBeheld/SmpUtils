@@ -39,7 +39,7 @@ public class RitualCraftListener implements Listener {
         RitualSettings ritual = configManager.getRitual(result);
         if (ritual == null || !ritual.enabled) return;
 
-        // Under the quota — allow the craft and consume one. Force one-at-a-time so shift-crafting
+        // Under the quota - allow the craft and consume one. Force one-at-a-time so shift-crafting
         // can't blow past the remaining count.
         if (ritual.remaining > 0) {
             if (event.isShiftClick()) {
@@ -52,7 +52,7 @@ public class RitualCraftListener implements Listener {
             return;
         }
 
-        // Quota exhausted — the item must be earned through a ritual.
+        // Quota exhausted - the item must be earned through a ritual.
         event.setCancelled(true);
         if (ritualManager.isRitualInProgress()) {
             player.sendMessage(Component.text("A ritual is already in progress.", NamedTextColor.RED));

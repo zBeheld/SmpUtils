@@ -126,7 +126,7 @@ public class ConfigManager {
     private boolean bypassEnabled;
     // Materials whose limit is only enforced while the holder is combat-tagged (per item).
     private final Set<Material> itemLimitCombatOnly = new LinkedHashSet<>();
-    // Splash Strength II duration buff (vanilla splash Strength II is only ~1:07).
+    // Splash Strength II duration buff (vanilla splash Strength II is only 1:30).
     private boolean splashStrengthBuffEnabled;
     private int splashStrengthDurationSeconds;
     // Player-placed cobwebs rot away after this many seconds.
@@ -174,6 +174,37 @@ public class ConfigManager {
     private double playerKillReward;
     private boolean tablistBalanceEnabled;
 
+    // Teams (main menu -> Teams; see me.Beheld.smpUtils.team)
+    private boolean teamsEnabled;
+    private boolean teamFriendlyFireAllowed;
+    private boolean teamDefaultFriendlyFire;
+    private boolean teamHomesEnabled;
+    private boolean teamWarpsEnabled;
+    private boolean teamChatEnabled;
+    private boolean teamAlliesEnabled;
+    private boolean teamEnemiesEnabled;
+    private boolean teamChestEnabled;
+    private boolean teamBankEnabled;
+    private boolean teamChatPrefixEnabled;
+    private boolean teamTabListEnabled;
+    private boolean teamNametagsEnabled;
+    private boolean teamTeleportCombatBlocked;
+    private boolean teamAnnounceMembership;
+    private int teamMaxSize;
+    private int teamMaxAllies;
+    private int teamMaxEnemies;
+    private int teamMaxWarps;
+    private int teamTeleportDelay;
+    private int teamTeleportCooldown;
+    private int teamChestRows;
+    private int teamNameMinLength;
+    private int teamNameMaxLength;
+    private int teamPrefixMaxLength;
+    private int teamInviteExpirySeconds;
+    private double teamCreateCost;
+    private double teamBankLimit;
+    private List<String> teamBannedNames = new ArrayList<>();
+
     // Auction house (Misc -> Auction House)
     private boolean auctionHouseEnabled;
     private double auctionMinPrice;
@@ -191,6 +222,8 @@ public class ConfigManager {
     private boolean easyWebsEnabled;
     private boolean goldenHeadEnabled;
     private boolean breezeRodsEnabled;
+    private boolean ghastHarnessEnabled;
+    private boolean amethystPickaxeEnabled;
 
     // TNT minecart controls
     private boolean tntCartDamageEnabled;
@@ -413,12 +446,44 @@ public class ConfigManager {
         auctionExpiryScanSeconds = Math.max(5, config.getInt("auction.expired-scan-interval-seconds", 60));
         auctionPageSize = Math.max(1, Math.min(45, config.getInt("auction.browse-page-size", 45)));
 
+        teamsEnabled = config.getBoolean("teams-enabled", true);
+        teamFriendlyFireAllowed = config.getBoolean("teams.friendly-fire-allowed", true);
+        teamDefaultFriendlyFire = config.getBoolean("teams.default-friendly-fire", false);
+        teamHomesEnabled = config.getBoolean("teams.homes-enabled", true);
+        teamWarpsEnabled = config.getBoolean("teams.warps-enabled", true);
+        teamChatEnabled = config.getBoolean("teams.chat-enabled", true);
+        teamAlliesEnabled = config.getBoolean("teams.allies-enabled", true);
+        teamEnemiesEnabled = config.getBoolean("teams.enemies-enabled", true);
+        teamChestEnabled = config.getBoolean("teams.chest-enabled", true);
+        teamBankEnabled = config.getBoolean("teams.bank-enabled", true);
+        teamChatPrefixEnabled = config.getBoolean("teams.chat-prefix-enabled", true);
+        teamTabListEnabled = config.getBoolean("teams.tab-list-enabled", true);
+        teamNametagsEnabled = config.getBoolean("teams.nametags-enabled", true);
+        teamTeleportCombatBlocked = config.getBoolean("teams.block-teleport-in-combat", true);
+        teamAnnounceMembership = config.getBoolean("teams.announce-membership", true);
+        setTeamMaxSize(config.getInt("teams.max-size", 8));
+        setTeamMaxAllies(config.getInt("teams.max-allies", 4));
+        setTeamMaxEnemies(config.getInt("teams.max-enemies", 2));
+        setTeamMaxWarps(config.getInt("teams.max-warps", 2));
+        setTeamTeleportDelay(config.getInt("teams.teleport-delay-seconds", 3));
+        setTeamTeleportCooldown(config.getInt("teams.teleport-cooldown-seconds", 120));
+        setTeamChestRows(config.getInt("teams.chest-rows", 3));
+        setTeamNameMinLength(config.getInt("teams.name-min-length", 3));
+        setTeamNameMaxLength(config.getInt("teams.name-max-length", 16));
+        setTeamPrefixMaxLength(config.getInt("teams.prefix-max-length", 8));
+        setTeamInviteExpirySeconds(config.getInt("teams.invite-expiry-seconds", 60));
+        setTeamCreateCost(config.getDouble("teams.create-cost", 0.0));
+        setTeamBankLimit(config.getDouble("teams.bank-limit", 0.0));
+        teamBannedNames = new ArrayList<>(config.getStringList("teams.banned-names"));
+
         endOpen = config.getBoolean("dimensions.end-open", true);
         netherOpen = config.getBoolean("dimensions.nether-open", true);
         easyGapsEnabled = config.getBoolean("recipes.easy-gaps", false);
         easyWebsEnabled = config.getBoolean("recipes.easy-webs", false);
         goldenHeadEnabled = config.getBoolean("recipes.golden-head", false);
         breezeRodsEnabled = config.getBoolean("recipes.breeze-rods", false);
+        ghastHarnessEnabled = config.getBoolean("recipes.ghast-harness", true);
+        amethystPickaxeEnabled = config.getBoolean("recipes.amethyst-pickaxe", true);
         tntCartDamageEnabled = config.getBoolean("tnt-cart-damage-enabled", true);
         tntCartMaxDamage = config.getDouble("tnt-cart-max-damage", 20.0);
         instaCartEnabled = config.getBoolean("tnt-insta-cart-enabled", false);
@@ -442,7 +507,7 @@ public class ConfigManager {
                     Material material = Material.valueOf(key.toUpperCase(Locale.ROOT));
                     itemLimits.put(material, Math.max(0, itemLimitsSection.getInt(key)));
                 } catch (IllegalArgumentException ignored) {
-                    // Unknown material (e.g. from a different version) — skip it.
+                    // Unknown material (e.g. from a different version) - skip it.
                 }
             }
         }
@@ -458,7 +523,7 @@ public class ConfigManager {
                     int rem = Math.max(0, ritualsSection.getInt(key + ".remaining", 0));
                     rituals.put(material, new RitualSettings(en, dur, rem));
                 } catch (IllegalArgumentException ignored) {
-                    // Unknown material — skip it.
+                    // Unknown material - skip it.
                 }
             }
         }
@@ -468,7 +533,7 @@ public class ConfigManager {
             try {
                 storageBannedItems.add(Material.valueOf(name.toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException ignored) {
-                // Unknown material — skip it.
+                // Unknown material - skip it.
             }
         }
 
@@ -649,12 +714,44 @@ public class ConfigManager {
         config.set("auction.expired-scan-interval-seconds", auctionExpiryScanSeconds);
         config.set("auction.browse-page-size", auctionPageSize);
 
+        config.set("teams-enabled", teamsEnabled);
+        config.set("teams.friendly-fire-allowed", teamFriendlyFireAllowed);
+        config.set("teams.default-friendly-fire", teamDefaultFriendlyFire);
+        config.set("teams.homes-enabled", teamHomesEnabled);
+        config.set("teams.warps-enabled", teamWarpsEnabled);
+        config.set("teams.chat-enabled", teamChatEnabled);
+        config.set("teams.allies-enabled", teamAlliesEnabled);
+        config.set("teams.enemies-enabled", teamEnemiesEnabled);
+        config.set("teams.chest-enabled", teamChestEnabled);
+        config.set("teams.bank-enabled", teamBankEnabled);
+        config.set("teams.chat-prefix-enabled", teamChatPrefixEnabled);
+        config.set("teams.tab-list-enabled", teamTabListEnabled);
+        config.set("teams.nametags-enabled", teamNametagsEnabled);
+        config.set("teams.block-teleport-in-combat", teamTeleportCombatBlocked);
+        config.set("teams.announce-membership", teamAnnounceMembership);
+        config.set("teams.max-size", teamMaxSize);
+        config.set("teams.max-allies", teamMaxAllies);
+        config.set("teams.max-enemies", teamMaxEnemies);
+        config.set("teams.max-warps", teamMaxWarps);
+        config.set("teams.teleport-delay-seconds", teamTeleportDelay);
+        config.set("teams.teleport-cooldown-seconds", teamTeleportCooldown);
+        config.set("teams.chest-rows", teamChestRows);
+        config.set("teams.name-min-length", teamNameMinLength);
+        config.set("teams.name-max-length", teamNameMaxLength);
+        config.set("teams.prefix-max-length", teamPrefixMaxLength);
+        config.set("teams.invite-expiry-seconds", teamInviteExpirySeconds);
+        config.set("teams.create-cost", teamCreateCost);
+        config.set("teams.bank-limit", teamBankLimit);
+        config.set("teams.banned-names", teamBannedNames);
+
         config.set("dimensions.end-open", endOpen);
         config.set("dimensions.nether-open", netherOpen);
         config.set("recipes.easy-gaps", easyGapsEnabled);
         config.set("recipes.easy-webs", easyWebsEnabled);
         config.set("recipes.golden-head", goldenHeadEnabled);
         config.set("recipes.breeze-rods", breezeRodsEnabled);
+        config.set("recipes.ghast-harness", ghastHarnessEnabled);
+        config.set("recipes.amethyst-pickaxe", amethystPickaxeEnabled);
         config.set("tnt-cart-damage-enabled", tntCartDamageEnabled);
         config.set("tnt-cart-max-damage", tntCartMaxDamage);
         config.set("tnt-insta-cart-enabled", instaCartEnabled);
@@ -942,7 +1039,7 @@ public class ConfigManager {
         if (!disabledTier2.add(family)) disabledTier2.remove(family);
     }
 
-    /** Drop action: full ban toggle — if either tier is unbanned, ban both; otherwise unban both. */
+    /** Drop action: full ban toggle - if either tier is unbanned, ban both; otherwise unban both. */
     public void toggleFullBan(PotionType family) {
         if (family == null) return;
         boolean fullyBanned = disabledTier1.contains(family) && disabledTier2.contains(family);
@@ -958,7 +1055,7 @@ public class ConfigManager {
     /**
      * Returns true if the given concrete potion type is banned, resolving its base family and tier.
      * Tier 1 = base + extended (LONG_) variants; Tier 2 = the strong/amplified (STRONG_) variant
-     * only — banning tier 2 deliberately leaves the extended-duration potion alone.
+     * only - banning tier 2 deliberately leaves the extended-duration potion alone.
      */
     public boolean isPotionTypeBanned(PotionType type) {
         if (type == null) return false;
@@ -1331,7 +1428,7 @@ public class ConfigManager {
 
     /**
      * Master switch for restriction bypassing. Off means nobody is excused from anything, whether
-     * they are on the bypass list or hold a {@code smputils.bypass.*} permission — so a strict night
+     * they are on the bypass list or hold a {@code smputils.bypass.*} permission - so a strict night
      * can be run without tearing down the roster. Defaults to on: with an empty list and no
      * permissions granted, it still excuses nobody.
      */
@@ -1587,6 +1684,253 @@ public class ConfigManager {
         this.tablistBalanceEnabled = enabled;
     }
 
+    // ── Teams ──────────────────────────────────────────────────
+
+    public boolean isTeamsEnabled() {
+        return teamsEnabled;
+    }
+
+    public void setTeamsEnabled(boolean enabled) {
+        this.teamsEnabled = enabled;
+    }
+
+    public boolean isTeamFriendlyFireAllowed() {
+        return teamFriendlyFireAllowed;
+    }
+
+    public void setTeamFriendlyFireAllowed(boolean enabled) {
+        this.teamFriendlyFireAllowed = enabled;
+    }
+
+    public boolean isTeamDefaultFriendlyFire() {
+        return teamDefaultFriendlyFire;
+    }
+
+    public void setTeamDefaultFriendlyFire(boolean enabled) {
+        this.teamDefaultFriendlyFire = enabled;
+    }
+
+    public boolean isTeamHomesEnabled() {
+        return teamHomesEnabled;
+    }
+
+    public void setTeamHomesEnabled(boolean enabled) {
+        this.teamHomesEnabled = enabled;
+    }
+
+    public boolean isTeamWarpsEnabled() {
+        return teamWarpsEnabled;
+    }
+
+    public void setTeamWarpsEnabled(boolean enabled) {
+        this.teamWarpsEnabled = enabled;
+    }
+
+    public boolean isTeamChatEnabled() {
+        return teamChatEnabled;
+    }
+
+    public void setTeamChatEnabled(boolean enabled) {
+        this.teamChatEnabled = enabled;
+    }
+
+    public boolean isTeamAlliesEnabled() {
+        return teamAlliesEnabled;
+    }
+
+    public void setTeamAlliesEnabled(boolean enabled) {
+        this.teamAlliesEnabled = enabled;
+    }
+
+    public boolean isTeamEnemiesEnabled() {
+        return teamEnemiesEnabled;
+    }
+
+    public void setTeamEnemiesEnabled(boolean enabled) {
+        this.teamEnemiesEnabled = enabled;
+    }
+
+    public boolean isTeamChestEnabled() {
+        return teamChestEnabled;
+    }
+
+    public void setTeamChestEnabled(boolean enabled) {
+        this.teamChestEnabled = enabled;
+    }
+
+    public boolean isTeamBankEnabled() {
+        return teamBankEnabled;
+    }
+
+    public void setTeamBankEnabled(boolean enabled) {
+        this.teamBankEnabled = enabled;
+    }
+
+    public boolean isTeamTabListEnabled() {
+        return teamTabListEnabled;
+    }
+
+    public void setTeamTabListEnabled(boolean enabled) {
+        this.teamTabListEnabled = enabled;
+    }
+
+    /** Whether the team tag is shown above players' heads (and on their name in chat). */
+    public boolean isTeamNametagsEnabled() {
+        return teamNametagsEnabled;
+    }
+
+    public void setTeamNametagsEnabled(boolean enabled) {
+        this.teamNametagsEnabled = enabled;
+    }
+
+    public boolean isTeamChatPrefixEnabled() {
+        return teamChatPrefixEnabled;
+    }
+
+    public void setTeamChatPrefixEnabled(boolean enabled) {
+        this.teamChatPrefixEnabled = enabled;
+    }
+
+    public boolean isTeamTeleportCombatBlocked() {
+        return teamTeleportCombatBlocked;
+    }
+
+    public void setTeamTeleportCombatBlocked(boolean enabled) {
+        this.teamTeleportCombatBlocked = enabled;
+    }
+
+    public boolean isTeamAnnounceMembership() {
+        return teamAnnounceMembership;
+    }
+
+    public void setTeamAnnounceMembership(boolean enabled) {
+        this.teamAnnounceMembership = enabled;
+    }
+
+    public int getTeamMaxSize() {
+        return teamMaxSize;
+    }
+
+    /** Clamped to 1-100. */
+    public void setTeamMaxSize(int value) {
+        this.teamMaxSize = Math.clamp(value, 1, 100);
+    }
+
+    public int getTeamMaxAllies() {
+        return teamMaxAllies;
+    }
+
+    /** Clamped to 0-50. */
+    public void setTeamMaxAllies(int value) {
+        this.teamMaxAllies = Math.clamp(value, 0, 50);
+    }
+
+    public int getTeamMaxEnemies() {
+        return teamMaxEnemies;
+    }
+
+    /** Clamped to 0-50. */
+    public void setTeamMaxEnemies(int value) {
+        this.teamMaxEnemies = Math.clamp(value, 0, 50);
+    }
+
+    public int getTeamMaxWarps() {
+        return teamMaxWarps;
+    }
+
+    /** Clamped to 0-21. */
+    public void setTeamMaxWarps(int value) {
+        this.teamMaxWarps = Math.clamp(value, 0, 21);
+    }
+
+    public int getTeamTeleportDelay() {
+        return teamTeleportDelay;
+    }
+
+    /** Clamped to 0-60. */
+    public void setTeamTeleportDelay(int value) {
+        this.teamTeleportDelay = Math.clamp(value, 0, 60);
+    }
+
+    public int getTeamTeleportCooldown() {
+        return teamTeleportCooldown;
+    }
+
+    /** Clamped to 0-86400. */
+    public void setTeamTeleportCooldown(int value) {
+        this.teamTeleportCooldown = Math.clamp(value, 0, 86400);
+    }
+
+    public int getTeamChestRows() {
+        return teamChestRows;
+    }
+
+    /** Clamped to 1-6. */
+    public void setTeamChestRows(int value) {
+        this.teamChestRows = Math.clamp(value, 1, 6);
+    }
+
+    public int getTeamNameMinLength() {
+        return teamNameMinLength;
+    }
+
+    /** Clamped to 1-24. */
+    public void setTeamNameMinLength(int value) {
+        this.teamNameMinLength = Math.clamp(value, 1, 24);
+    }
+
+    public int getTeamNameMaxLength() {
+        return teamNameMaxLength;
+    }
+
+    /** Clamped to 1-24. */
+    public void setTeamNameMaxLength(int value) {
+        this.teamNameMaxLength = Math.clamp(value, 1, 24);
+    }
+
+    public int getTeamPrefixMaxLength() {
+        return teamPrefixMaxLength;
+    }
+
+    /** Clamped to 1-16. */
+    public void setTeamPrefixMaxLength(int value) {
+        this.teamPrefixMaxLength = Math.clamp(value, 1, 16);
+    }
+
+    public int getTeamInviteExpirySeconds() {
+        return teamInviteExpirySeconds;
+    }
+
+    /** Clamped to 10-3600. */
+    public void setTeamInviteExpirySeconds(int value) {
+        this.teamInviteExpirySeconds = Math.clamp(value, 10, 3600);
+    }
+
+    /** 0 = free. */
+    public double getTeamCreateCost() {
+        return teamCreateCost;
+    }
+
+    /** Clamped to 0.0-1000000000.0. */
+    public void setTeamCreateCost(double value) {
+        this.teamCreateCost = Math.clamp(value, 0.0, 1000000000.0);
+    }
+
+    /** 0 = unlimited. */
+    public double getTeamBankLimit() {
+        return teamBankLimit;
+    }
+
+    /** Clamped to 0.0-1000000000000.0. */
+    public void setTeamBankLimit(double value) {
+        this.teamBankLimit = Math.clamp(value, 0.0, 1000000000000.0);
+    }
+
+    /** Names and prefixes no team may use (compared case-insensitively). Edited in config.yml. */
+    public List<String> getTeamBannedNames() {
+        return Collections.unmodifiableList(teamBannedNames);
+    }
+
     // ── Auction house ──────────────────────────────────────────
 
     public boolean isAuctionHouseEnabled() {
@@ -1651,6 +1995,24 @@ public class ConfigManager {
 
     public boolean isGoldenHeadEnabled() {
         return goldenHeadEnabled;
+    }
+
+    /** Whether the Netherite Ghast Harness can be crafted. */
+    public boolean isGhastHarnessEnabled() {
+        return ghastHarnessEnabled;
+    }
+
+    public void setGhastHarnessEnabled(boolean enabled) {
+        this.ghastHarnessEnabled = enabled;
+    }
+
+    /** Whether the Amethyst Pickaxe can be crafted. */
+    public boolean isAmethystPickaxeEnabled() {
+        return amethystPickaxeEnabled;
+    }
+
+    public void setAmethystPickaxeEnabled(boolean enabled) {
+        this.amethystPickaxeEnabled = enabled;
     }
 
     /** Diamonds on the anti-diagonal (top-right, centre, bottom-left) craft 4 breeze rods. */

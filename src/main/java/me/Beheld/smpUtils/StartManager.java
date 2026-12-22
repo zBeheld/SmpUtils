@@ -28,12 +28,12 @@ import java.util.concurrent.TimeUnit;
 /**
  * Drives the "Start Options" flow:
  * <ul>
- *   <li>{@link #confirm} prepares a round — shrinks the border to the starting radius and disables
+ *   <li>{@link #confirm} prepares a round - shrinks the border to the starting radius and disables
  *       PvP (turns the grace period on).</li>
  *   <li>{@link #start} runs the optional countdown then expands the border to the post-start radius,
  *       hands out steak and begins the grace-period timer that re-enables PvP when it elapses.</li>
  * </ul>
- * The grace period is the inverse of {@link ConfigManager#isPvpEnabled()} — grace on means PvP off.
+ * The grace period is the inverse of {@link ConfigManager#isPvpEnabled()} - grace on means PvP off.
  */
 public class StartManager implements Listener {
 
@@ -57,7 +57,7 @@ public class StartManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Confirm — prepare the round
+    //  Confirm - prepare the round
     // ═══════════════════════════════════════════════════════
 
     public void confirm(Player player) {
@@ -88,7 +88,7 @@ public class StartManager implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Start — /start
+    //  Start - /start
     // ═══════════════════════════════════════════════════════
 
     public void start(Player initiator) {
@@ -164,7 +164,7 @@ public class StartManager implements Listener {
         cancelGraceTimer();
         int seconds = configManager.getGraceSeconds();
         if (seconds <= 0) {
-            // No grace duration — re-enable PvP immediately.
+            // No grace duration - re-enable PvP immediately.
             endGrace();
             return;
         }
@@ -274,7 +274,7 @@ public class StartManager implements Listener {
      * seconds (vanilla animation); otherwise it changes instantly.
      */
     // The timed setSize overloads are deprecated-for-removal in 1.21.11, but they are the only way
-    // to animate a world border through the API — there is no non-deprecated replacement yet.
+    // to animate a world border through the API - there is no non-deprecated replacement yet.
     @SuppressWarnings("removal")
     private void applyBorder(int radius, long seconds) {
         double size = radius * 2.0;

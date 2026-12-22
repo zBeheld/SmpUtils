@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * {@code /villager} — inspect, release and share claimed villagers — and {@code /villagertrust}, a
+ * {@code /villager} - inspect, release and share claimed villagers - and {@code /villagertrust}, a
  * dedicated entry point for just the trust list.
  *
  * <p>Trust controls who may <b>pick up</b> your claimed villagers. Trading with a claimed villager is

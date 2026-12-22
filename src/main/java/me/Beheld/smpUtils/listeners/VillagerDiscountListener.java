@@ -27,7 +27,7 @@ import java.util.List;
  * reputation and Hero of the Village discounts, so the two stack. Vanilla wipes that field whenever
  * a trading session ends, which is why it is re-applied on every interaction rather than written
  * once. Vanilla also clamps a final price to a minimum of 1, so prices fall until they bottom out
- * there — they can never reach zero.</p>
+ * there - they can never reach zero.</p>
  */
 public class VillagerDiscountListener implements Listener {
 

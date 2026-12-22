@@ -35,8 +35,8 @@ import java.util.UUID;
  * {@code Bukkit.getOfflinePlayer(uuid).getName()} returns null for a player the server has never seen
  * or whose cache was cleared, so the stored name is the display fallback.</p>
  *
- * <p>Trust is the one thing that cannot live on the entity — it is a property of the owner, not of any
- * one villager — so it is kept in {@code villager_trust.yml} and written on every change as well as on
+ * <p>Trust is the one thing that cannot live on the entity - it is a property of the owner, not of any
+ * one villager - so it is kept in {@code villager_trust.yml} and written on every change as well as on
  * shutdown, because saving only on disable loses everything in a crash.</p>
  */
 public class VillagerClaimManager {
@@ -127,7 +127,7 @@ public class VillagerClaimManager {
 
     /**
      * Whether this player is the owner or someone the owner trusts. This gates <b>pickup</b>, not
-     * trading — trading with a claimed villager is open to everyone unless
+     * trading - trading with a claimed villager is open to everyone unless
      * {@code villagers.allow-trading-others-villagers} is turned off.
      */
     public boolean isOwnerOrTrusted(LivingEntity entity, Player player) {
@@ -186,7 +186,7 @@ public class VillagerClaimManager {
         }
     }
 
-    /** Written on every change, not just on shutdown — a crash must not lose trust relationships. */
+    /** Written on every change, not just on shutdown - a crash must not lose trust relationships. */
     public void saveTrust() {
         YamlConfiguration out = new YamlConfiguration();
         for (Map.Entry<UUID, Set<UUID>> entry : trusted.entrySet()) {

@@ -7,7 +7,7 @@ import org.bukkit.inventory.InventoryHolder;
 
 /**
  * Base for every auction menu. Each menu is its own {@link InventoryHolder}, so the
- * {@link AuctionListener} can identify auction inventories by holder type — completely separate from
+ * {@link AuctionListener} can identify auction inventories by holder type - completely separate from
  * the OP-gated admin GUI, which keys off window titles. That keeps the player-facing auction house
  * usable by non-ops without ever touching the admin menu's permission checks.
  */

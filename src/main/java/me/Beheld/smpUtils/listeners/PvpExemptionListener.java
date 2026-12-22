@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <h2>Why the damager is resolved</h2>
  * Cancelling on {@code event.getDamager() instanceof Player} alone would let anyone bypass an exemption
- * by shooting an arrow, lighting TNT, popping an end crystal or throwing a lingering potion — the
+ * by shooting an arrow, lighting TNT, popping an end crystal or throwing a lingering potion - the
  * damager entity in those cases is the projectile/TNT/crystal/cloud, not the player. The real attacker
  * is resolved through all four before the check.
  *
@@ -39,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <h2>End crystals</h2>
  * A crystal explosion names the crystal as the damager and carries no owner, so placements are tracked
  * here via {@link EntityPlaceEvent} and the map is cleaned up when the crystal explodes or dies.
- * Crystals that existed before the plugin loaded — including the natural ones on the End pillars — have
+ * Crystals that existed before the plugin loaded - including the natural ones on the End pillars - have
  * no tracked placer and so count as environmental damage.
  *
  * <p>Runs at {@code LOW} so the cancellation lands before the normal-priority combat and damage
@@ -61,7 +61,7 @@ public class PvpExemptionListener implements Listener {
         if (!(event.getEntity() instanceof Player victim)) return;
 
         Player attacker = resolveAttacker(event.getDamager());
-        if (attacker == null) return;                                  // not PvP — leave it alone
+        if (attacker == null) return;                                  // not PvP - leave it alone
         if (attacker.getUniqueId().equals(victim.getUniqueId())) return; // self-inflicted
 
         if (pvpService.isExempt(attacker.getUniqueId()) || pvpService.isExempt(victim.getUniqueId())) {

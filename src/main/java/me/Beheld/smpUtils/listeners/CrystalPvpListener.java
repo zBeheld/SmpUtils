@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Disables "crystal PvP" — end crystal and respawn anchor explosion damage to players — while
+ * Disables "crystal PvP" - end crystal and respawn anchor explosion damage to players - while
  * preserving all other functionality. Only active when crystal PvP is toggled off in the config.
  * Ported from the CrystalPvPDisabler reference plugin.
  */

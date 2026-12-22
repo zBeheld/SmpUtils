@@ -24,13 +24,13 @@ import org.bukkit.plugin.java.JavaPlugin;
  * may <b>pick it up</b> (the owner and players they trust); <b>trading is open to everyone</b> unless
  * {@code villagers.allow-trading-others-villagers} is disabled.
  *
- * <p>Deliberately scoped to claiming and protection — pickup-as-item
+ * <p>Deliberately scoped to claiming and protection - pickup-as-item
  * already exists separately in {@code VillagerPickupListener}, and villager hoppers, biome changing
  * and anchors are not built here.
  *
  * <h2>Sharing the sneak-right-click gesture with pickup</h2>
  * Pickup uses the same gesture and cancels the event at {@code NORMAL} priority, so this handler runs
- * at {@code LOW} — <em>before</em> pickup — and cancels only when it should:
+ * at {@code LOW} - <em>before</em> pickup - and cancels only when it should:
  * <ul>
  *   <li>unclaimed → claim it, and cancel so pickup does not also fire;</li>
  *   <li>owned by someone who does not trust you → cancel, so you cannot pocket it;</li>
@@ -111,7 +111,7 @@ public class VillagerClaimListener implements Listener {
             event.setCancelled(true);
             player.sendMessage(Component.text("You can't pick up ", NamedTextColor.RED)
                     .append(Component.text(claims.getOwnerName(villager), NamedTextColor.YELLOW))
-                    .append(Component.text("'s villager — ask them to /villagertrust you.",
+                    .append(Component.text("'s villager. Ask them to /villagertrust you.",
                             NamedTextColor.RED)));
         }
         // Yours, or you are trusted: leave the event alone so villager pickup can handle it.
@@ -133,7 +133,7 @@ public class VillagerClaimListener implements Listener {
         }
         if (config.isShowOwnerOnInteract()) {
             player.sendActionBar(Component.text("Owned by " + claims.getOwnerName(villager)
-                    + (allowed ? "" : " — you can't trade here"),
+                    + (allowed ? "" : ". You can't trade here"),
                     allowed ? NamedTextColor.GRAY : NamedTextColor.RED));
         }
     }
@@ -177,7 +177,7 @@ public class VillagerClaimListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Transformations — curing, infection, lightning
+    //  Transformations - curing, infection, lightning
     // ═══════════════════════════════════════════════════════
 
     /**
@@ -196,7 +196,7 @@ public class VillagerClaimListener implements Listener {
         try {
             if (!claims.hasOwner(original)) return;
             for (Entity result : event.getTransformedEntities()) {
-                if (result instanceof Witch) continue;               // hostile now — drop the claim
+                if (result instanceof Witch) continue;               // hostile now - drop the claim
                 if (!VillagerClaimManager.isClaimable(result)) continue;
                 if (result instanceof LivingEntity living) {
                     claims.copyOwnership(original, living);

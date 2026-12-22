@@ -117,7 +117,7 @@ public class ItemLimitListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Crafting / smithing — block creating a banned or capped item
+    //  Crafting / smithing - block creating a banned or capped item
     // ═══════════════════════════════════════════════════════
 
     @EventHandler
@@ -224,7 +224,7 @@ public class ItemLimitListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Inventory click — moving items into the player's inventory
+    //  Inventory click - moving items into the player's inventory
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -378,7 +378,7 @@ public class ItemLimitListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Catch-all sweeps — close, drop, join, periodic
+    //  Catch-all sweeps - close, drop, join, periodic
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -558,7 +558,7 @@ public class ItemLimitListener implements Listener {
         int dropped = 0;
 
         // Note: items stashed inside bundles/shulkers are counted toward the cap but are not
-        // forcibly dropped here — only loose copies in the main slots, armor and off-hand are.
+        // forcibly dropped here - only loose copies in the main slots, armor and off-hand are.
         for (int i = 0; i < 36 && dropped < toDrop; i++) {
             ItemStack item = player.getInventory().getItem(i);
             if (item == null || item.getType() != material || CustomGear.isProtected(plugin, item)) continue;
@@ -624,14 +624,14 @@ public class ItemLimitListener implements Listener {
     /**
      * True when the open top inventory is one of this plugin's chest-based menus. Those are created
      * with a null {@link org.bukkit.inventory.InventoryHolder}, whereas real containers and the
-     * player's own crafting view always have a holder — so we skip enforcement to avoid acting on
+     * player's own crafting view always have a holder - so we skip enforcement to avoid acting on
      * menu icons.
      */
     private boolean isPluginMenu(Inventory top) {
         return top != null && top.getType() == InventoryType.CHEST && top.getHolder() == null;
     }
 
-    /** Convenience for limited materials — assumes {@code isItemLimited} was already checked. */
+    /** Convenience for limited materials - assumes {@code isItemLimited} was already checked. */
     private int getLimit(Material material) {
         Integer limit = configManager.getItemLimit(material);
         return limit == null ? Integer.MAX_VALUE : limit;

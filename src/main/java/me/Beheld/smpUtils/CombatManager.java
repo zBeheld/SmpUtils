@@ -76,7 +76,7 @@ public class CombatManager {
     }
 
     public void tagPlayer(Player player, Player attacker) {
-        // Combat timers turned off entirely — no tagging, boss bar or combat-log punishment.
+        // Combat timers turned off entirely - no tagging, boss bar or combat-log punishment.
         if (!configManager.isCombatTimersEnabled()) return;
         UUID uuid = player.getUniqueId();
         // A PvP exemption (SmpUtils API) suppresses tagging on both sides: the exempt player can't be
@@ -117,6 +117,15 @@ public class CombatManager {
                 "In Combat: " + configManager.getCombatDurationSeconds() + "s",
                 NamedTextColor.RED
         ));
+    }
+
+    /** Puts a player in combat with nobody, for testing. Returns false if they can't be tagged. */
+    public boolean tagSelf(Player player, int seconds) {
+        if (!configManager.isCombatTimersEnabled() || pvpService.isExempt(player.getUniqueId())) return false;
+        tagPlayer(player, player);
+        lastAttacker.remove(player.getUniqueId());
+        combatEndTimes.put(player.getUniqueId(), System.currentTimeMillis() + seconds * 1000L);
+        return true;
     }
 
     public boolean isInCombat(Player player) {

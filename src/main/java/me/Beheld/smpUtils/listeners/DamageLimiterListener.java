@@ -52,7 +52,7 @@ public class DamageLimiterListener implements Listener {
 
         // setDamage() takes the RAW damage and, per its contract, rescales the armour / enchant /
         // resistance modifiers by the same proportion. So setDamage(cap) would cap the number before
-        // mitigation and the player would actually take cap * (taken/raw) — a small fraction of the
+        // mitigation and the player would actually take cap * (taken/raw) - a small fraction of the
         // cap against good armour. Scaling the raw value by cap/taken instead lands the damage
         // actually taken exactly on the cap, whatever the armour is.
         event.setDamage(raw * (cap / taken));

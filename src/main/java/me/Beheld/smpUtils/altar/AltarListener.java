@@ -1,25 +1,32 @@
 package me.Beheld.smpUtils.altar;
 
-import org.bukkit.ChatColor;
+import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
-/** Drives altar rituals on right-click and protects altar blocks from breaking / explosions. */
+/** Opens the altar menu on right-click and stops altar blocks being broken, blown up or moved. */
 public final class AltarListener implements Listener {
     private final AltarManager altar;
+    private final AltarMenu menu;
 
-    public AltarListener(AltarManager altar) {
+    public AltarListener(AltarManager altar, AltarMenu menu) {
         this.altar = altar;
+        this.menu = menu;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -28,7 +35,7 @@ public final class AltarListener implements Listener {
             Location clicked = e.getClickedBlock().getLocation();
             if (this.altar.isAltarBlock(clicked)) {
                 e.setCancelled(true);
-                this.altar.tryStartRitual(e.getPlayer(), clicked);
+                this.menu.open(e.getPlayer(), AltarManager.AltarKey.of(clicked));
             }
         }
     }
@@ -38,7 +45,7 @@ public final class AltarListener implements Listener {
         Location loc = e.getBlock().getLocation();
         if (this.altar.isAltarBlock(loc)) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "This altar cannot be broken.");
+            e.getPlayer().sendMessage(Component.text("This altar cannot be broken.", NamedTextColor.RED));
         }
     }
 
@@ -54,11 +61,26 @@ public final class AltarListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        this.altar.bossBarAddPlayer(e.getPlayer());
+        this.altar.showBossBars(e.getPlayer());
     }
 
-    @EventHandler
-    public void onQuit(PlayerQuitEvent e) {
-        this.altar.bossBarRemovePlayer(e.getPlayer());
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPistonExtend(BlockPistonExtendEvent e) {
+        if (this.containsAltar(e.getBlocks())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPistonRetract(BlockPistonRetractEvent e) {
+        if (this.containsAltar(e.getBlocks())) e.setCancelled(true);
+    }
+
+    /** Endermen, withers and falling altar blocks. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityChange(EntityChangeBlockEvent e) {
+        if (this.altar.isAltarBlock(e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    private boolean containsAltar(List<Block> blocks) {
+        return blocks.stream().anyMatch((b) -> this.altar.isAltarBlock(b.getLocation()));
     }
 }

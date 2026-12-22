@@ -174,7 +174,7 @@ public class BanNetheriteListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Inventory click — checks current AND cursor item
+    //  Inventory click - checks current AND cursor item
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -212,7 +212,7 @@ public class BanNetheriteListener implements Listener {
 
     /**
      * Full-ban removal across the main inventory, offhand and armour slots. Equip-banned armour
-     * is unequipped into general storage (this is reliable — the armour slot is not refilled).
+     * is unequipped into general storage (this is reliable - the armour slot is not refilled).
      * Held tools/weapons are NOT relocated here (clearing a held hotbar slot and re-adding just
      * puts the item straight back); their use is blocked via the action events below instead.
      */
@@ -222,7 +222,7 @@ public class BanNetheriteListener implements Listener {
         if (bypasses(player)) return;
         PlayerInventory inv = player.getInventory();
 
-        // Main storage (includes hotbar) — full ban removal
+        // Main storage (includes hotbar) - full ban removal
         ItemStack[] storage = inv.getStorageContents();
         boolean storageChanged = false;
         for (int i = 0; i < storage.length; i++) {
@@ -236,14 +236,14 @@ public class BanNetheriteListener implements Listener {
         }
         if (storageChanged) inv.setStorageContents(storage);
 
-        // Offhand — full ban removal
+        // Offhand - full ban removal
         ItemStack off = inv.getItemInOffHand();
         if (off != null && !isExempt(off) && removeFromInventory(off.getType())) {
             notifyRemoval(off, player);
             inv.setItemInOffHand(null);
         }
 
-        // Armour slots — full ban removal, or unequip when equipping is banned
+        // Armour slots - full ban removal, or unequip when equipping is banned
         ItemStack[] armor = inv.getArmorContents();
         boolean armorChanged = false;
         for (int i = 0; i < armor.length; i++) {
@@ -267,8 +267,11 @@ public class BanNetheriteListener implements Listener {
     //  Block usage / equipping via the relevant action events
     // ═══════════════════════════════════════════════════════
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    // Not ignoreCancelled: right-clicking air arrives pre-cancelled, which would let a player
+    // equip banned armour by clicking at the sky.
+    @EventHandler(priority = EventPriority.HIGH)
     public void onUseInteract(PlayerInteractEvent event) {
+        if (event.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
         ItemStack item = event.getItem();
         if (bypasses(event.getPlayer())) return;
         if (item != null && !isExempt(item) && blockEquipping(item.getType())) {

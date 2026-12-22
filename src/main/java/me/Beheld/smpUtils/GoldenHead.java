@@ -20,7 +20,7 @@ import org.bukkit.potion.PotionEffectType;
 import java.util.List;
 
 /**
- * The custom "Golden Head" — a consumable player head (golden_steve skin) that grants a short
+ * The custom "Golden Head" - a consumable player head (golden_steve skin) that grants a short
  * Regeneration burst and a long Absorption II buff. Crafted from an apple ringed by 8 gold
  * nuggets when the recipe is enabled.
  */
@@ -33,7 +33,7 @@ public final class GoldenHead {
     private static final int REGEN_DURATION_TICKS = 5 * 20;        // Regeneration I for 5 seconds
     private static final int ABSORPTION_DURATION_TICKS = 120 * 20; // Absorption for 2 minutes
     private static final int ABSORPTION_AMPLIFIER = 1;             // amplifier 1 = Absorption II
-    private static final float CONSUME_SECONDS = 0.0F;            // instant — no eating delay
+    private static final float CONSUME_SECONDS = 0.0F;            // instant, no eating delay
 
     // Username whose skin renders the golden head texture (matches the reference item)
     private static final String SKIN_NAME = "golden_steve";
@@ -48,7 +48,7 @@ public final class GoldenHead {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
 
         // Apply the skull skin, name, marker and flags first, then layer the consumable component
-        // on top — setting components after setItemMeta avoids the meta snapshot clobbering them.
+        // on top - setting components after setItemMeta avoids the meta snapshot clobbering them.
         SkullMeta meta = (SkullMeta) item.getItemMeta();
         meta.setOwnerProfile(Bukkit.createPlayerProfile(SKIN_NAME));
         meta.displayName(Component.text("Golden Head", NamedTextColor.GOLD, TextDecoration.BOLD)

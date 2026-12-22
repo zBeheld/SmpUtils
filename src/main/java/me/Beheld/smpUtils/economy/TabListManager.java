@@ -15,7 +15,7 @@ import org.bukkit.scheduler.BukkitTask;
  * Shows each player's balance in the tab-list footer (the area beneath the list of player names).
  *
  * <p>The footer is refreshed for every online player on a light repeating task so it reflects
- * balance changes from any source — auction sales, kill rewards, {@code /eco} — without having to
+ * balance changes from any source - auction sales, kill rewards, {@code /eco} - without having to
  * wire a callback into every transaction. It is also pushed immediately on join.</p>
  */
 public class TabListManager implements Listener {

@@ -9,7 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 
 /**
- * Pays players for kills — the passive way money enters the economy.
+ * Pays players for kills - the passive way money enters the economy.
  *
  * <p>Mob kills and player kills have separate configurable payouts. The handler reads its config
  * values live so the Misc → Economy toggle (and reward amounts) take effect without a restart.</p>

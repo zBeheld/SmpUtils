@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Naked protection: players with no armour take no PvP damage — until they attack someone while
+ * Naked protection: players with no armour take no PvP damage - until they attack someone while
  * naked, at which point they permanently lose protection (until death/respawn).
  * Only constructed/registered when naked-protection-enabled is true.
  */
@@ -59,7 +59,7 @@ public class NakedProtectionListener implements Listener {
                 && configManager.isNakedProtectionEnabled()) {
             lostProtection.add(attacker.getUniqueId());
             attacker.sendMessage(Component.text(
-                    "You attacked while naked — your protection is gone.", NamedTextColor.RED));
+                    "You attacked while naked, so your protection is gone.", NamedTextColor.RED));
         }
     }
 

@@ -51,7 +51,7 @@ public class MaceListener implements Listener {
         ItemStack result = event.getRecipe().getResult();
         if (result.getType() != Material.MACE) return;
 
-        // Maces banned outright — never allow crafting one.
+        // Maces banned outright - never allow crafting one.
         if (configManager.isMaceBanned() && !bypassesMaceBan(player)) {
             event.setCancelled(true);
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 0f);
@@ -59,7 +59,7 @@ public class MaceListener implements Listener {
             return;
         }
 
-        // Max maces — block crafting once the registry reaches the cap (-1 = unlimited)
+        // Max maces - block crafting once the registry reaches the cap (-1 = unlimited)
         int max = configManager.getMaceMaxMaces();
         if (max != -1 && maceManager.getTotalMaces() >= max) {
             event.setCancelled(true);
@@ -73,7 +73,7 @@ public class MaceListener implements Listener {
         // held, so maces beyond the first slipped past the limit.)
         event.setCancelled(true);
 
-        // Ritual gate — EVERY mace must be earned through a ritual while the ritual is enabled,
+        // Ritual gate - EVERY mace must be earned through a ritual while the ritual is enabled,
         // not just the first one.
         if (configManager.isMaceRitualEnabled()) {
             if (maceManager.isRitualInProgress()) {
@@ -83,7 +83,7 @@ public class MaceListener implements Listener {
             consumeMaceCost(player);
             maceManager.startRitual(player); // counts + drops the mace when the ritual completes
         } else {
-            // Ritual disabled, under the cap — give one mace and count it.
+            // Ritual disabled, under the cap - give one mace and count it.
             consumeMaceCost(player);
             player.getWorld().dropItemNaturally(player.getLocation(), new ItemStack(Material.MACE));
             maceManager.incrementMaceCount();

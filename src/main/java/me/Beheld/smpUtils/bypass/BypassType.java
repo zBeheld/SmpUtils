@@ -9,7 +9,7 @@ package me.Beheld.smpUtils.bypass;
  *
  * <p>Deliberately absent: damage limiters, crystal PvP, TNT minecarts, AFK and naked protection. Those
  * are arena-wide combat rules rather than personal restrictions, and excusing one player from them
- * would change how everyone else's hits land — or, in the damage limiter's case, make the "bypass"
+ * would change how everyone else's hits land - or, in the damage limiter's case, make the "bypass"
  * mean <em>taking more</em> damage than everybody else.</p>
  */
 public enum BypassType {

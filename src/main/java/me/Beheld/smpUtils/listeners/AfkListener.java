@@ -47,7 +47,7 @@ public class AfkListener implements Listener {
             @Override
             public void run() {
                 if (!configManager.isAfkProtectionEnabled()) {
-                    // Disabled at runtime — drop any lingering AFK state so nobody stays protected
+                    // Disabled at runtime - drop any lingering AFK state so nobody stays protected
                     if (!afkPlayers.isEmpty()) afkPlayers.clear();
                     return;
                 }
@@ -91,7 +91,7 @@ public class AfkListener implements Listener {
                 afkPlayers.add(uuid);
                 player.sendMessage(Component.text("You are now AFK.", NamedTextColor.GRAY));
             } else {
-                player.sendMessage(Component.text("You moved — AFK cancelled.", NamedTextColor.GRAY));
+                player.sendMessage(Component.text("You moved, so AFK cancelled.", NamedTextColor.GRAY));
             }
         }, 10L);
     }

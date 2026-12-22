@@ -20,9 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Two ways in, so the feature works with or without a permissions plugin:</p>
  * <ul>
- *   <li><b>The bypass list</b> — explicit players in {@code bypass.yml}, managed with
+ *   <li><b>The bypass list</b> - explicit players in {@code bypass.yml}, managed with
  *       {@code /bypass} or the GUI. Being listed grants <em>every</em> {@link BypassType}.</li>
- *   <li><b>Permissions</b> — {@code smputils.bypass} for everything, or
+ *   <li><b>Permissions</b> - {@code smputils.bypass} for everything, or
  *       {@code smputils.bypass.<node>} for one group.</li>
  * </ul>
  *
@@ -144,7 +144,7 @@ public class BypassManager {
         }
     }
 
-    /** Written on every change, not only on shutdown — a crash must not lose the roster. */
+    /** Written on every change, not only on shutdown - a crash must not lose the roster. */
     public void save() {
         YamlConfiguration out = new YamlConfiguration();
         out.options().setHeader(java.util.List.of(

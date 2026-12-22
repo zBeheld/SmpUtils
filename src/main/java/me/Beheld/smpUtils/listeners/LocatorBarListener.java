@@ -15,7 +15,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * (say) the Nether and End but not the Overworld.
  *
  * <p>The bar is delivered through per-player waypoint attributes, which do not update themselves
- * when a player changes dimension — hence re-applying on join, world change and respawn. Respawn
+ * when a player changes dimension - hence re-applying on join, world change and respawn. Respawn
  * needs a one-tick delay because the player's world is only settled after the event.</p>
  */
 public class LocatorBarListener implements Listener {
@@ -40,7 +40,7 @@ public class LocatorBarListener implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        // Respawning out of the End does not fire PlayerChangedWorldEvent, so handle it here — one
+        // Respawning out of the End does not fire PlayerChangedWorldEvent, so handle it here - one
         // tick later, once the destination world has actually been applied to the player.
         Player player = event.getPlayer();
         plugin.getServer().getScheduler().runTask(plugin, () -> {

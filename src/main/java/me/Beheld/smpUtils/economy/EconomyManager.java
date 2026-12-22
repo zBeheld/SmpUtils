@@ -79,7 +79,7 @@ public class EconomyManager {
         }
     }
 
-    /** Synchronous save for shutdown — runs on the main thread during onDisable. */
+    /** Synchronous save for shutdown - runs on the main thread during onDisable. */
     public void saveNow() {
         dirty = true;
         flush();

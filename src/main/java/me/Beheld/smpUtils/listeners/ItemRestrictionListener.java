@@ -94,15 +94,19 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerInteractEvent — blocks items BEFORE they're used
+    //  PlayerInteractEvent - blocks items BEFORE they're used
     // ═══════════════════════════════════════════════════════
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    // Not ignoreCancelled: Bukkit fires every RIGHT_CLICK_AIR interact already cancelled (there is
+    // no block to use), so ignoreCancelled would skip every pearl / wind charge / potion thrown at
+    // the sky. Whether the item use itself was denied by someone else is what matters here.
+    @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerInteract(org.bukkit.event.player.PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack item = event.getItem();
 
         if (item == null) return;
+        if (event.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
         // Cooldown and restriction bypasses are checked per-branch below rather than returning here,
         // because a player may hold one bypass and not the other.
         boolean skipRestrictions = bypassesRestrictions(player);
@@ -170,7 +174,7 @@ public class ItemRestrictionListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            // Allowed — cooldown is applied in PlayerRiptideEvent once the launch succeeds.
+            // Allowed - cooldown is applied in PlayerRiptideEvent once the launch succeeds.
             return;
         }
 
@@ -187,8 +191,31 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerLaunchProjectileEvent — applies cooldowns AFTER throw
+    //  PlayerLaunchProjectileEvent - last line of defence, then cooldowns AFTER throw
     // ═══════════════════════════════════════════════════════
+
+    /**
+     * Backstop for the interact check: the launch itself is refused if the player is in combat
+     * (or on cooldown), whatever path the throw took. Cancelling leaves the item unconsumed.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLaunchProjectileBlock(PlayerLaunchProjectileEvent event) {
+        Player player = event.getPlayer();
+        Material type = event.getItemStack().getType();
+        boolean pearl = type == Material.ENDER_PEARL;
+        if (!pearl && type != Material.WIND_CHARGE) return;
+
+        boolean disabled = pearl ? configManager.isEnderPearlDisabledInCombat()
+                : configManager.isWindChargeDisabledInCombat();
+        if (disabled && !bypassesRestrictions(player) && combatManager.isInCombat(player)) {
+            event.setCancelled(true);
+            player.sendMessage(disabledInCombatMessage(pearl ? "Ender Pearls" : "Wind Charges"));
+            return;
+        }
+        if (blockedByCooldown(player, type)) {
+            event.setCancelled(true);
+        }
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLaunchProjectile(PlayerLaunchProjectileEvent event) {
@@ -210,7 +237,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  EntityDamageByEntityEvent — spear cooldowns (MaceCD pattern)
+    //  EntityDamageByEntityEvent - spear cooldowns (MaceCD pattern)
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -241,7 +268,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerRiptideEvent — riptide tridents
+    //  PlayerRiptideEvent - riptide tridents
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -251,7 +278,7 @@ public class ItemRestrictionListener implements Listener {
         // Primary gating happens in onPlayerInteract (cancelling the right-click before the
         // riptide charges). PlayerRiptideEvent isn't reliably cancellable, so for any launch
         // that slips through while in combat we zero out the player's velocity on the next
-        // tick — after the riptide impulse has been applied — snapping them back in place.
+        // tick - after the riptide impulse has been applied - snapping them back in place.
         if (!bypassesRestrictions(player)
                 && configManager.isRiptideTridentDisabledInCombat() && combatManager.isInCombat(player)) {
             Bukkit.getScheduler().runTask(combatManager.getPlugin(), () -> {
@@ -356,7 +383,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Banned Potions — splash / lingering / dispense / brew
+    //  Banned Potions - splash / lingering / dispense / brew
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -475,7 +502,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerItemHeldEvent — prevent switching to spears while on cooldown (MaceCD pattern)
+    //  PlayerItemHeldEvent - prevent switching to spears while on cooldown (MaceCD pattern)
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -493,7 +520,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerAnimationEvent — detect spear lunge via arm swing
+    //  PlayerAnimationEvent - detect spear lunge via arm swing
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -539,7 +566,7 @@ public class ItemRestrictionListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  PlayerVelocityEvent — cancel lunge velocity when on cooldown
+    //  PlayerVelocityEvent - cancel lunge velocity when on cooldown
     // ═══════════════════════════════════════════════════════
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

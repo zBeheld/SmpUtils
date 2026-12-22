@@ -285,3 +285,56 @@ deletes nothing.
   out of the holder's inventory wherever netherite armour is banned.
 - `crown.yml` holds both the `crown-exists` uniqueness flag and the kit cooldowns, keyed by **player UUID** — so a restart does not reset them
   and passing the Crown around does not hand each holder a fresh claim.
+
+## Altars and recipes
+
+`/alter create` turns the block you are looking at into an altar that forges the item in your hand.
+Players right-click it to see what they have and what is missing, then start the ritual. Ops manage
+each altar in **`/smputils` -> Misc -> Altars**: ingredients, ritual time, whether it can be reused,
+**Stay Nearby** (off unless you set a radius), and removal. With Stay Nearby on, the player who
+started the ritual has to stay within that many blocks: if they leave, log out or die for more than
+5 seconds, the ritual is cancelled and they get the ingredients back.
+
+- A ritual in progress survives a restart: it pauses while the server is down.
+- Cancelling a ritual (`/alter clearall`) gives the ingredients back.
+- The forged item can only be picked up by whoever started the ritual, and never despawns.
+
+**`/recipes`** lists the special items below, everything made in the custom recipe builder, and every
+altar recipe. Click one to see its layout.
+
+| Item | Recipe | Effect |
+|---|---|---|
+| Netherite Ghast Harness | Any harness with 4 netherite ingots around it | Happy ghast flies about 2.25x as fast and has 60 health instead of 20 |
+| Amethyst Pickaxe | Amethyst block, diamond block, amethyst block over 2 blaze rods | Mines 3x3; sneak for a single block |
+
+Turn either recipe off in **Misc -> Recipes**. `/customgear <player> harness` or `pickaxe` gives one.
+
+## Testing combat
+
+`/combat` (`smputils.combat`, op by default) puts you in combat as if you had been hit, for the normal
+timer. `/combat 60` sets the seconds and `/combat off` ends it. Logging out while tagged is punished
+as usual.
+
+## Teams
+
+Players open everything from **`/team`**: create a team, invite, manage members, home, warps, shared
+chest, bank, allies and enemies, colour and prefix. Every action also has a subcommand (`/team help`).
+`/tc` and `/ac` send one message to team or ally chat, or toggle it when used without a message.
+
+Ops configure it in **`/smputils` -> Teams**. For numbers, left-click raises, right-click lowers, shift
+multiplies by 5, and the drop key (Q) lets you type an exact value. **Manage Teams** gives a single
+team its own size limit or disbands it. `/teamadmin` does the same from the console.
+
+| Permission | Default | Allows |
+|---|---|---|
+| `smputils.teams` | everyone | `/team`, `/tc`, `/ac` |
+| `smputils.teams.admin` | op | `/teamadmin` |
+| `smputils.teams.nocooldown` | nobody | No cooldown on team homes and warps |
+
+- The tab list shows each player's team tag (the team's prefix, or its name if it has none) in the team's colour, and updates within a second of a rename, prefix or colour change (**Team Name in Tab List** turns it off).
+- The same tag shows above players' heads, and their name there takes the team colour (**Team Tag on Nametags** turns it off). A player another plugin has put in its own scoreboard team keeps that plugin's nametag.
+- An alliance only takes effect once **both** teams have added each other.
+- Lowering the maximum size never removes members; the team just can't grow until it is below it.
+- Disbanding gives the chest's items to whoever disbanded the team and the bank to its owner.
+- `/team` replaces the vanilla scoreboard command, which stays available as `/minecraft:team`.
+- Data lives in `teams.yml`. Do not run another plugin that also registers `/team` alongside this.

@@ -79,7 +79,7 @@ public class VillagerRestockListener implements Listener {
     /**
      * Clears a trade's demand-based inflation without touching vanilla discounts. Only {@code demand}
      * ever raises the price (it can only add a surcharge, never a discount), so pinning it to 0 both
-     * removes any current inflation and — because infinite restocks keep uses well below maxUses —
+     * removes any current inflation and - because infinite restocks keep uses well below maxUses -
      * stops it building back up.
      *
      * <p>We deliberately leave {@code priceMultiplier} and {@code specialPrice} alone: those carry the
@@ -92,7 +92,7 @@ public class VillagerRestockListener implements Listener {
         recipe.setDemand(0);
         // Repair villagers an earlier version broke: it zeroed the multiplier, which disables cure /
         // reputation discounts and got baked into live villagers and picked-up villager heads. A real
-        // trade never uses a 0 multiplier, so a 0 here is one we caused — restore the vanilla default.
+        // trade never uses a 0 multiplier, so a 0 here is one we caused - restore the vanilla default.
         // Demand is pinned to 0 above, so this can't bring back demand-based inflation.
         if (recipe.getPriceMultiplier() == 0.0f) {
             recipe.setPriceMultiplier(VANILLA_PRICE_MULTIPLIER);

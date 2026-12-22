@@ -172,7 +172,7 @@ public class AuctionStore {
 
     // ── Queries ────────────────────────────────────────────────
 
-    /** All listings created by a seller, newest first — drives the "Your Items" menu. */
+    /** All listings created by a seller, newest first - drives the "Your Items" menu. */
     public List<AuctionListing> sellerListings(UUID sellerId) {
         return listings.values().stream()
                 .filter(l -> l.seller().equals(sellerId))
@@ -188,7 +188,7 @@ public class AuctionStore {
                 .count();
     }
 
-    /** All listings whose ACTIVE status has passed its expiry — swept by the expiry task. */
+    /** All listings whose ACTIVE status has passed its expiry - swept by the expiry task. */
     public List<AuctionListing> findExpiredActive(long now) {
         return listings.values().stream().filter(l -> l.isExpired(now)).toList();
     }

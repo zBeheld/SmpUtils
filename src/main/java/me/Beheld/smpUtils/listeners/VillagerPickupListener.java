@@ -42,7 +42,7 @@ import java.util.regex.Pattern;
 
 /**
  * When enabled, lets players pick up villagers (and zombie villagers) by sneak-right-clicking them:
- * the villager is serialised — trades, profession, everything — into a player-head item, and the
+ * the villager is serialised - trades, profession, everything - into a player-head item, and the
  * entity is removed. Right-clicking a block while holding that head re-spawns the villager there.
  * Modelled on the ClickVillagers plugin, using Paper's entity-snapshot API to round-trip the NBT.
  */
@@ -104,7 +104,7 @@ public class VillagerPickupListener implements Listener {
         else if (isVillagerItem(inv.getItemInOffHand())) slot = EquipmentSlot.OFF_HAND;
         else return;
 
-        event.setCancelled(true); // don't place the head block — spawn the villager instead
+        event.setCancelled(true); // don't place the head block - spawn the villager instead
         ItemStack item = inv.getItem(slot);
         Block block = event.getBlockPlaced();
         Location location = block.getLocation().add(0.5, 0.0, 0.5);
@@ -157,7 +157,7 @@ public class VillagerPickupListener implements Listener {
             profile.getTextures().setSkin(URI.create(textureUrl).toURL());
             meta.setOwnerProfile(profile);
         } catch (Exception ignored) {
-            // If the texture can't be applied, fall back to a plain head — the data is unaffected.
+            // If the texture can't be applied, fall back to a plain head - the data is unaffected.
         }
     }
 

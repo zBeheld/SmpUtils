@@ -3,7 +3,8 @@ package me.Beheld.smpUtils;
 import me.Beheld.smpUtils.altar.AltarManager;
 import me.Beheld.smpUtils.altar.AltarListener;
 import me.Beheld.smpUtils.altar.AlterCommand;
-import me.Beheld.smpUtils.altar.AltarRecipesCommand;
+import me.Beheld.smpUtils.altar.AltarMenu;
+import me.Beheld.smpUtils.altar.RecipeBookCommand;
 import me.Beheld.smpUtils.altar.RecipeGuiListener;
 import me.Beheld.smpUtils.auction.AuctionCommand;
 import me.Beheld.smpUtils.auction.AuctionService;
@@ -14,6 +15,7 @@ import me.Beheld.smpUtils.economy.EconomyCommand;
 import me.Beheld.smpUtils.economy.EconomyManager;
 import me.Beheld.smpUtils.economy.KillRewardListener;
 import me.Beheld.smpUtils.economy.TabListManager;
+import me.Beheld.smpUtils.customgear.AmethystPickaxeListener;
 import me.Beheld.smpUtils.customgear.CustomGearCommand;
 import me.Beheld.smpUtils.customgear.CustomGearListener;
 import me.Beheld.smpUtils.economy.VaultEconomyProvider;
@@ -59,6 +61,13 @@ import me.Beheld.smpUtils.villagers.VillagerClaimManager;
 import me.Beheld.smpUtils.villagers.VillagerCommand;
 import me.Beheld.smpUtils.listeners.VillagerPickupListener;
 import me.Beheld.smpUtils.listeners.VillagerRestockListener;
+import me.Beheld.smpUtils.team.TabNames;
+import me.Beheld.smpUtils.team.TeamChests;
+import me.Beheld.smpUtils.team.TeamCommand;
+import me.Beheld.smpUtils.team.TeamListener;
+import me.Beheld.smpUtils.team.TeamMenus;
+import me.Beheld.smpUtils.team.TeamService;
+import me.Beheld.smpUtils.team.TeamStore;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
@@ -99,6 +108,8 @@ public final class SmpUtils extends JavaPlugin {
     private TabListManager tabListManager;
     private AuctionStore auctionStore;
     private AuctionService auctionService;
+    private TeamService teamService;
+    private TabNames tabNames;
 
     @Override
     public void onEnable() {
@@ -175,7 +186,9 @@ public final class SmpUtils extends JavaPlugin {
         customGearListener.start();
 
         // Altar listeners + recipe editor + command
-        getServer().getPluginManager().registerEvents(new AltarListener(altarManager), this);
+        AltarMenu altarMenu = new AltarMenu(altarManager);
+        getServer().getPluginManager().registerEvents(altarMenu, this);
+        getServer().getPluginManager().registerEvents(new AltarListener(altarManager, altarMenu), this);
         getServer().getPluginManager().registerEvents(recipeGui, this);
         AlterCommand alterCommand = new AlterCommand(altarManager, recipeGui);
         if (getCommand("alter") != null) {
@@ -183,11 +196,12 @@ public final class SmpUtils extends JavaPlugin {
             getCommand("alter").setTabCompleter(alterCommand);
         }
 
-        // Read-only altar recipe book, usable by everyone (not op-gated).
-        AltarRecipesCommand altarRecipesCommand = new AltarRecipesCommand(altarManager);
-        getServer().getPluginManager().registerEvents(altarRecipesCommand, this);
+        // Read-only recipe book, usable by everyone (not op-gated).
+        RecipeBookCommand recipeBook = new RecipeBookCommand(this, configManager, altarManager, customRecipeManager);
+        getServer().getPluginManager().registerEvents(recipeBook, this);
+        getServer().getPluginManager().registerEvents(new AmethystPickaxeListener(this), this);
         if (getCommand("altarrecipes") != null) {
-            getCommand("altarrecipes").setExecutor(altarRecipesCommand);
+            getCommand("altarrecipes").setExecutor(recipeBook);
         }
 
         // Registered unconditionally; each checks its config flag live so the GUI toggle
@@ -199,12 +213,12 @@ public final class SmpUtils extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MiscRulesListener(configManager, bypassManager), this);
         getServer().getPluginManager().registerEvents(new EnderPearlGlowListener(configManager), this);
         getServer().getPluginManager().registerEvents(new PlayerHeadDropListener(configManager), this);
-        getServer().getPluginManager().registerEvents(new SplashStrengthListener(configManager), this);
+        getServer().getPluginManager().registerEvents(new SplashStrengthListener(this, configManager), this);
         getServer().getPluginManager().registerEvents(new CobwebDecayListener(this, configManager), this);
         getServer().getPluginManager().registerEvents(new DamageLimiterListener(configManager), this);
         getServer().getPluginManager().registerEvents(new VillagerRestockListener(configManager), this);
         // If infinite restocks is already on, clear any demand-based price inflation on villagers
-        // that load in — one tick later so worlds/entities are ready.
+        // that load in - one tick later so worlds/entities are ready.
         if (configManager.isInfiniteVillagerRestocks()) {
             getServer().getScheduler().runTask(this, VillagerRestockListener::normalizeLoadedVillagers);
         }
@@ -248,7 +262,7 @@ public final class SmpUtils extends JavaPlugin {
                 getLogger().warning("Could not register economy with Vault: " + t.getMessage());
             }
         } else {
-            getLogger().info("Vault not found — economy will work internally but won't be shared with other plugins.");
+            getLogger().info("Vault not found. The economy will work internally but won't be shared with other plugins.");
         }
 
         tabListManager = new TabListManager(this, configManager, economyManager);
@@ -283,6 +297,32 @@ public final class SmpUtils extends JavaPlugin {
             getCommand("ah").setTabCompleter(auctionCommand);
         }
 
+        // ── Teams ──
+        TeamStore teamStore = new TeamStore(this);
+        TeamChests teamChests = new TeamChests(this, configManager, teamStore);
+        teamService = new TeamService(this, configManager, teamStore, teamChests, economyManager,
+                combatManager, bypassManager);
+        // Read-only team lookups for other plugins (Eventador's Control Points), through the
+        // services manager like PvpService, so they need no compile-time dependency on us.
+        getServer().getServicesManager().register(me.Beheld.smpUtils.api.TeamsApi.class,
+                new me.Beheld.smpUtils.api.TeamsApi(configManager, teamService), this,
+                org.bukkit.plugin.ServicePriority.Normal);
+        guiManager.setTeamService(teamService);
+        tabNames = new TabNames(this, configManager, teamService);
+        getServer().getPluginManager().registerEvents(tabNames, this);
+        tabNames.start();
+        TeamMenus teamMenus = new TeamMenus(this, configManager, teamService);
+        getServer().getPluginManager().registerEvents(teamMenus, this);
+        getServer().getPluginManager().registerEvents(
+                new TeamListener(this, configManager, teamService, teamChests), this);
+        TeamCommand teamCommand = new TeamCommand(configManager, teamService, teamMenus);
+        for (String name : new String[]{"team", "teamchat", "allychat", "teamadmin"}) {
+            if (getCommand(name) != null) {
+                getCommand(name).setExecutor(teamCommand);
+                getCommand(name).setTabCompleter(teamCommand);
+            }
+        }
+
         // Register optional custom recipes based on config, then the player-authored ones
         RecipeManager.apply(this, configManager);
         customRecipeManager.apply();
@@ -301,7 +341,7 @@ public final class SmpUtils extends JavaPlugin {
 
         // ── The Crown (single unique netherite helmet) ──
         crownStore = new CrownStore(this);
-        crownListener = new CrownListener(this, configManager);
+        crownListener = new CrownListener(this, configManager, tabNames);
         getServer().getPluginManager().registerEvents(crownListener, this);
         crownListener.start();
         CrownCommand crownCommand = new CrownCommand(this, configManager, crownListener, crownStore);
@@ -311,6 +351,12 @@ public final class SmpUtils extends JavaPlugin {
         }
 
         BypassCommand bypassCommand = new BypassCommand(configManager, bypassManager);
+        if (getCommand("combat") != null) {
+            CombatCommand combatCommand = new CombatCommand(combatManager, configManager);
+            getCommand("combat").setExecutor(combatCommand);
+            getCommand("combat").setTabCompleter(combatCommand);
+        }
+
         if (getCommand("bypass") != null) {
             getCommand("bypass").setExecutor(bypassCommand);
             getCommand("bypass").setTabCompleter(bypassCommand);
@@ -384,6 +430,11 @@ public final class SmpUtils extends JavaPlugin {
             auctionStore.saveNow();
         }
 
+        // Close open team chests and flush teams.yml
+        if (teamService != null) {
+            teamService.shutdown();
+        }
+
         // Clear the tab-list footer and flush balances to disk
         if (tabListManager != null) {
             tabListManager.stop();
@@ -397,6 +448,9 @@ public final class SmpUtils extends JavaPlugin {
         if (crownListener != null) {
             crownListener.cleanup();
         }
+        if (tabNames != null) {
+            tabNames.stop();
+        }
         if (crownStore != null) {
             crownStore.save();
         }
@@ -406,7 +460,7 @@ public final class SmpUtils extends JavaPlugin {
             bypassManager.save();
         }
 
-        // PvP exemptions are deliberately in-memory only — they do not survive a reload.
+        // PvP exemptions are deliberately in-memory only - they do not survive a reload.
         if (pvpService != null) {
             pvpService.clearAll();
         }
@@ -483,7 +537,7 @@ public final class SmpUtils extends JavaPlugin {
 
 
     /**
-     * {@code /smputils pvpexempt <add|remove|list> <player> [reason]} — the admin face of
+     * {@code /smputils pvpexempt <add|remove|list> <player> [reason]} - the admin face of
      * {@link PvpService}. Exemptions stack by reason, so {@code remove} without a reason clears every
      * reason on that player (including ones set by other plugins), while {@code remove} with one takes
      * off just that reason.

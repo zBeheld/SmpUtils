@@ -2,6 +2,7 @@ package me.Beheld.smpUtils.crown;
 
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import me.Beheld.smpUtils.ConfigManager;
+import me.Beheld.smpUtils.team.TabNames;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -32,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Runtime abilities for {@link Crown}, active while it is worn in the helmet slot.
  *
  * <ul>
- *   <li><b>Glowing</b> — a real glow, visible to everyone. The Crown is meant to mark you.</li>
+ *   <li><b>Glowing</b> - a real glow, visible to everyone. The Crown is meant to mark you.</li>
  *   <li><b>Yellow tab-list name</b>.</li>
  *   <li><b>+5 hearts</b> via a {@code MAX_HEALTH} attribute modifier.</li>
  *   <li><b>Transfer to the killer</b> on death.</li>
@@ -44,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * and double-count.</p>
  *
  * <h2>Why the health modifier is transient</h2>
- * A leaked {@code MAX_HEALTH} modifier is persistent player data — it survives relogs and restarts and
+ * A leaked {@code MAX_HEALTH} modifier is persistent player data - it survives relogs and restarts and
  * is very hard to trace back to its source. {@link AttributeInstance#addTransientModifier} is used
  * instead, so the modifier cannot outlive the session even if every removal path somehow failed;
  * {@link #sweep()} on enable additionally strips the key from everyone online to clear anything left
@@ -59,20 +60,20 @@ public class CrownListener implements Listener {
 
     private final JavaPlugin plugin;
     private final ConfigManager config;
+    private final TabNames tabNames;
     private final NamespacedKey healthKey;
 
-    /** Players we applied the glow to — so we never clear a glow something else granted. */
+    /** Players we applied the glow to - so we never clear a glow something else granted. */
     private final Set<UUID> glowApplied = ConcurrentHashMap.newKeySet();
-    /** Players we overwrote the tab name of — so we never reset one another plugin set. */
-    private final Set<UUID> tabApplied = ConcurrentHashMap.newKeySet();
     /** Players currently carrying our max-health modifier. */
     private final Set<UUID> healthApplied = ConcurrentHashMap.newKeySet();
 
     private BukkitTask task;
 
-    public CrownListener(JavaPlugin plugin, ConfigManager config) {
+    public CrownListener(JavaPlugin plugin, ConfigManager config, TabNames tabNames) {
         this.plugin = plugin;
         this.config = config;
+        this.tabNames = tabNames;
         this.healthKey = new NamespacedKey(plugin, "crown_bonus_health");
     }
 
@@ -94,7 +95,7 @@ public class CrownListener implements Listener {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  Reconcile — the single place state is applied or cleared
+    //  Reconcile - the single place state is applied or cleared
     // ═══════════════════════════════════════════════════════
 
     /**
@@ -127,16 +128,8 @@ public class CrownListener implements Listener {
         }
 
         // ── Yellow tab name ──
-        if (wearing && config.isCrownYellowTabName()) {
-            if (tabApplied.add(id)) {
-                player.playerListName(Component.text(player.getName(), NamedTextColor.YELLOW)
-                        .decoration(TextDecoration.ITALIC, false));
-            }
-        } else if (tabApplied.remove(id)) {
-            // null restores the vanilla default rather than pinning the plain name, so another
-            // plugin managing the tab list is not left permanently overwritten by us.
-            player.playerListName(null);
-        }
+        // TabNames builds the name, so the Crown and the team tag can be shown together.
+        tabNames.setCrowned(player, wearing && config.isCrownYellowTabName());
 
         // ── +5 hearts ──
         double bonus = config.getCrownBonusHearts();
@@ -165,7 +158,7 @@ public class CrownListener implements Listener {
         if (player.getHealth() > max) player.setHealth(max);
     }
 
-    /** Removes only our own modifier, matched by key — never anything another plugin added. */
+    /** Removes only our own modifier, matched by key - never anything another plugin added. */
     private void removeByKey(AttributeInstance instance) {
         for (AttributeModifier modifier : instance.getModifiers()) {
             if (healthKey.equals(modifier.getKey())) {
@@ -216,7 +209,7 @@ public class CrownListener implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        // Armour is not populated on the event itself — settle on the next tick.
+        // Armour is not populated on the event itself - settle on the next tick.
         Bukkit.getScheduler().runTask(plugin, () -> {
             Player player = event.getPlayer();
             if (!player.isOnline()) return;
@@ -240,7 +233,6 @@ public class CrownListener implements Listener {
         }
         UUID id = player.getUniqueId();
         glowApplied.remove(id);
-        tabApplied.remove(id);
         healthApplied.remove(id);
     }
 
@@ -252,11 +244,11 @@ public class CrownListener implements Listener {
      * Hands the Crown to whoever killed the wearer.
      *
      * <p>Runs at {@code MONITOR} so the drop list is final, and only after the Crown has actually
-     * been found in it — if some other plugin already removed it, nothing happens here.</p>
+     * been found in it - if some other plugin already removed it, nothing happens here.</p>
      *
      * <p><b>Killer-less deaths</b> (fall damage, void, lava, fire tick, {@code /kill}, starvation)
      * leave the Crown in {@code getDrops()} untouched, so it drops normally at the death location.
-     * Suicide — where the killer is the victim — is treated the same way. The one thing this must
+     * Suicide - where the killer is the victim - is treated the same way. The one thing this must
      * never do is make the Crown disappear.</p>
      */
     @EventHandler(priority = EventPriority.MONITOR)
@@ -267,7 +259,7 @@ public class CrownListener implements Listener {
         try {
             Player killer = victim.getKiller();
             if (killer == null || killer.getUniqueId().equals(victim.getUniqueId())) {
-                return; // no killer (or self-inflicted) — leave it in the drops to fall normally
+                return; // no killer (or self-inflicted): leave it in the drops to fall normally
             }
 
             ItemStack crown = takeCrown(event, victim);
@@ -284,7 +276,7 @@ public class CrownListener implements Listener {
             killer.sendMessage(Component.text("You have taken " + Crown.DISPLAY_NAME + ".",
                     NamedTextColor.GOLD));
             if (dropped) {
-                killer.sendMessage(Component.text("Your inventory was full — it fell at your feet.",
+                killer.sendMessage(Component.text("Your inventory was full, so it fell at your feet.",
                         NamedTextColor.YELLOW));
             }
 
@@ -306,7 +298,7 @@ public class CrownListener implements Listener {
      * not have one.
      *
      * <p>Normally that is {@code getDrops()}. Under {@code keepInventory} the drop list is empty and
-     * the item stays on the victim, so it is taken from their inventory instead — otherwise the
+     * the item stays on the victim, so it is taken from their inventory instead - otherwise the
      * Crown's whole premise would silently stop working on any server with that gamerule on. The
      * drops are checked first so the item is never removed twice.</p>
      */
@@ -340,8 +332,8 @@ public class CrownListener implements Listener {
      * Logs a warning if more than one Crown is visible among online players' inventories.
      *
      * <p>Deliberately does <b>not</b> delete anything. Transfer-to-killer assumes a single Crown, but
-     * silently destroying a player's item on a false positive — and this only ever sees online
-     * players, so it cannot tell a duplicate from the real one — would be far worse than two Crowns
+     * silently destroying a player's item on a false positive - and this only ever sees online
+     * players, so it cannot tell a duplicate from the real one - would be far worse than two Crowns
      * existing. This is a prompt for an admin to look, nothing more.</p>
      */
     public void reportDuplicates() {
@@ -358,7 +350,7 @@ public class CrownListener implements Listener {
         }
         if (found > 1) {
             plugin.getLogger().warning("Found " + found + " copies of " + Crown.DISPLAY_NAME
-                    + " among online players (" + holders + "). Nothing has been removed — the Crown is"
+                    + " among online players (" + holders + "). Nothing has been removed. The Crown is"
                     + " meant to be unique, so check this by hand.");
         }
     }
@@ -378,7 +370,6 @@ public class CrownListener implements Listener {
             }
         }
         glowApplied.clear();
-        tabApplied.clear();
         healthApplied.clear();
     }
 }

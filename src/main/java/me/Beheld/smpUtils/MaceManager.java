@@ -32,7 +32,7 @@ public class MaceManager {
     private static final String TOTAL_MACES_KEY = "total-maces";
     private static final String RITUAL_COMPLETED_KEY = "ritual-completed";
 
-    /** How often (ticks) the ritual task runs — fast enough for a smooth beacon beam. */
+    /** How often (ticks) the ritual task runs - fast enough for a smooth beacon beam. */
     private static final long RITUAL_PERIOD_TICKS = 5L;
 
     private final SmpUtils plugin;

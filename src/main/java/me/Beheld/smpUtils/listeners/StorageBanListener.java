@@ -131,10 +131,10 @@ public class StorageBanListener implements Listener {
     }
 
     // Shelves (the 1.21.9 wooden shelves, e.g. OAK_SHELF) and chiseled bookshelves store items via
-    // direct right-click interaction, not a GUI — so they're handled here rather than via inventory
+    // direct right-click interaction, not a GUI - so they're handled here rather than via inventory
     // events. NB: do NOT use ignoreCancelled. For RIGHT_CLICK_BLOCK the server commonly fires this
     // event with useItemInHand already DENY (so isCancelled() is true) while useInteractedBlock
-    // stays ALLOW — and it's the *block* interaction that stores the item. So we must always run
+    // stays ALLOW - and it's the *block* interaction that stores the item. So we must always run
     // and explicitly deny the block interaction.
     @EventHandler(priority = EventPriority.HIGH)
     public void onShelfPlace(PlayerInteractEvent event) {
@@ -163,7 +163,7 @@ public class StorageBanListener implements Listener {
     }
 
     /**
-     * Whether the item is banned from storage — either directly, or because it's a shulker box or
+     * Whether the item is banned from storage - either directly, or because it's a shulker box or
      * bundle that contains (at any depth) a banned item.
      */
     private boolean isBanned(ItemStack item) {

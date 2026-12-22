@@ -34,7 +34,7 @@ public class DeathBanListener implements Listener {
 
         Player player = event.getEntity();
         if (bypass.has(player, BypassType.DEATH_BAN)) return;
-        String reason = "You died — death ban is active.";
+        String reason = "You died while death ban is active.";
         Bukkit.getBanList(BanList.Type.NAME).addBan(player.getName(), reason, null, "SmpUtils");
 
         // Kick on the next tick so the death is fully processed first

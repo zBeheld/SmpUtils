@@ -36,7 +36,7 @@ public final class RecipeGuiListener implements Listener {
         AltarManager.AltarState state = this.altar.getState(key);
         if (state == null) {
             p.sendMessage(ChatColor.RED + "That altar no longer exists.");
-        } else if (state.ritualActive) {
+        } else if (state.ritual != null) {
             p.sendMessage(ChatColor.RED + "You cannot edit this altar while a ritual is active.");
         } else if (!this.openEditors.add(key)) {
             p.sendMessage(ChatColor.RED + "Someone is already editing this altar recipe.");
@@ -72,7 +72,7 @@ public final class RecipeGuiListener implements Listener {
                 if (e.getPlayer() instanceof Player p) {
                     p.sendMessage(ChatColor.RED + "That altar no longer exists.");
                 }
-            } else if (state.ritualActive) {
+            } else if (state.ritual != null) {
                 if (e.getPlayer() instanceof Player p) {
                     p.sendMessage(ChatColor.RED + "Recipe was not saved because a ritual is active.");
                 }

@@ -16,7 +16,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.Locale;
 
 /**
- * Runs custom item rituals — the same beacon/ring/boss-bar ritual as the mace, but for any item
+ * Runs custom item rituals - the same beacon/ring/boss-bar ritual as the mace, but for any item
  * configured in the Item Rituals menu. One custom ritual runs at a time; on completion the item
  * drops on top of the crafting table the ritual was anchored to.
  */

@@ -18,9 +18,9 @@ import java.util.UUID;
 /**
  * Backs the player-facing money commands and the op-only admin command:
  * <ul>
- *   <li>{@code /balance [player]} — view your balance (or another player's).</li>
- *   <li>{@code /pay <player> <amount>} — send money to another player.</li>
- *   <li>{@code /eco give|take|set <player> <amount>} — op-only economy management.</li>
+ *   <li>{@code /balance [player]} - view your balance (or another player's).</li>
+ *   <li>{@code /pay <player> <amount>} - send money to another player.</li>
+ *   <li>{@code /eco give|take|set <player> <amount>} - op-only economy management.</li>
  * </ul>
  *
  * <p>One executor handles all three; it is registered against each command name and branches on

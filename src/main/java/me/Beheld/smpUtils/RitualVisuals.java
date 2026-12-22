@@ -74,7 +74,7 @@ public final class RitualVisuals {
 
     /**
      * Spawns the beacon beam as an end crystal whose beam is aimed straight up through the crafting
-     * table — the classic glowing end-crystal beam (technique borrowed from InfuseSMP). The crystal
+     * table - the classic glowing end-crystal beam (technique borrowed from InfuseSMP). The crystal
      * itself is hidden below the world floor (the invisible/invulnerable flags alone don't reliably
      * hide an end crystal or stop it being clicked to detonate), so only the beam shows and players
      * can't reach it. Returns the crystal so the caller can remove it when the ritual ends, or null

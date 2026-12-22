@@ -116,11 +116,11 @@ public final class CustomGear {
 
     public static ItemStack createHelmet(Plugin plugin) {
         List<Component> lore = new ArrayList<>();
-        lore.add(ability("Second Wind — cheats death like a Totem"));
+        lore.add(ability("Second Wind: cheats death like a Totem"));
         lore.add(detail("Consumes 1 of 3 charges and drops this"));
         lore.add(detail("helmet to " + SECOND_WIND_DURABILITY + " durability"));
         lore.add(detail("A held Totem of Undying takes priority"));
-        lore.add(ability("Deep Sight — players within 30 blocks glow"));
+        lore.add(ability("Deep Sight: players within 30 blocks glow"));
         lore.add(detail("They glow for everyone, not just you"));
         lore.add(Component.text(CHARGES_LINE_PREFIX + SECOND_WIND_CHARGES, NamedTextColor.YELLOW)
                 .decoration(TextDecoration.ITALIC, false));
@@ -135,7 +135,7 @@ public final class CustomGear {
 
     public static ItemStack createChestplate(Plugin plugin) {
         List<Component> lore = new ArrayList<>();
-        lore.add(ability("Scarred — absorbs more damage as it breaks"));
+        lore.add(ability("Scarred: absorbs more damage as it breaks"));
         lore.add(detail("0% at full durability, scaling to 70%"));
         lore.add(detail("at 70 durability or less"));
 
@@ -145,16 +145,16 @@ public final class CustomGear {
 
     public static ItemStack createLeggings(Plugin plugin) {
         List<Component> lore = new ArrayList<>();
-        lore.add(ability("Outnumbered — +melee damage per nearby"));
+        lore.add(ability("Outnumbered: +melee damage per nearby"));
         lore.add(detail("player, up to +20% when surrounded (4+)"));
-        lore.add(ability("Double Jump — jump again in mid-air"));
+        lore.add(ability("Double Jump: jump again in mid-air"));
 
         return build(plugin, Material.NETHERITE_LEGGINGS, LEGGINGS, "Leviathan Greaves", lore, true);
     }
 
     public static ItemStack createBoots(Plugin plugin) {
         List<Component> lore = new ArrayList<>();
-        lore.add(ability("Grace of the Deep — permanent Dolphin's"));
+        lore.add(ability("Grace of the Deep: permanent Dolphin's"));
         lore.add(detail("Grace, suspended while you're in combat"));
         lore.add(ability("No fall damage"));
 
@@ -163,7 +163,7 @@ public final class CustomGear {
 
     /**
      * Shared builder: bold aqua name, ability lore (all italic-off), the marker + piece PDC entries,
-     * hidden attributes. {@code durable} adds Unbreaking III + Mending — omitted for the chestplate,
+     * hidden attributes. {@code durable} adds Unbreaking III + Mending - omitted for the chestplate,
      * whose Scarred ability depends on the piece actually losing durability. Nothing <em>blocks</em>
      * Mending on the chestplate; it simply is not applied here, so a player may add it themselves.
      */

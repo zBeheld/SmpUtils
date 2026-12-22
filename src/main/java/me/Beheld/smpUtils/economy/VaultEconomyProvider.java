@@ -14,8 +14,8 @@ import java.util.UUID;
  * the server can read and modify SmpUtils balances through the standard Vault API.
  *
  * <p>This is registered with the Bukkit services manager only when Vault is present (see
- * {@code SmpUtils.onEnable}). Internally SmpUtils never goes through Vault — the auction house and
- * tab list call {@link EconomyManager} directly — so the plugin's own money works even if Vault is
+ * {@code SmpUtils.onEnable}). Internally SmpUtils never goes through Vault - the auction house and
+ * tab list call {@link EconomyManager} directly - so the plugin's own money works even if Vault is
  * absent. This class merely publishes it outward.</p>
  *
  * <p>{@link AbstractEconomy} routes the legacy name-based methods to the {@link OfflinePlayer}

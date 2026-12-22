@@ -23,14 +23,14 @@ import java.util.UUID;
  * <p>The <b>exists</b> flag is how uniqueness is enforced: {@code /crown give} refuses while it is
  * set. It is a persisted flag rather than an inventory scan because a scan can only see online
  * players, so it could never tell "no Crown exists" from "the holder is offline". If the Crown is
- * genuinely destroyed — lava, void, a cactus — an admin clears the flag with
+ * genuinely destroyed - lava, void, a cactus - an admin clears the flag with
  * {@code /crown give <player> force}.</p>
  *
  * <p>Stored as YAML in {@code crown.yml}. The brief asked for JSON following another plugin's
  * {@code PartnerManager}; YAML is used instead because every other persistence file in this plugin
  * (economy.yml, auctions.yml, bypass.yml, villager_trust.yml, mace_data.yml …) is YAML and
- * {@link YamlConfiguration} is already on the classpath. The behaviour the brief asked for — written
- * on every claim as well as on disable — is unchanged.</p>
+ * {@link YamlConfiguration} is already on the classpath. The behaviour the brief asked for - written
+ * on every claim as well as on disable - is unchanged.</p>
  */
 public class CrownStore {
 
